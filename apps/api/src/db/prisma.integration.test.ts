@@ -13,6 +13,11 @@ interface ExtnameRow {
   extname: string;
 }
 
+interface IndexRow {
+  indexname: string;
+  indexdef: string;
+}
+
 const migrateUrl = process.env.DATABASE_URL_MIGRATE;
 
 if (!migrateUrl) {
@@ -68,5 +73,19 @@ describe.skipIf(!migrateUrl)('Prisma integration', () => {
       SELECT extname FROM pg_extension WHERE extname = 'vector'
     `;
     expect(rows).toHaveLength(1);
+  });
+
+  it('has the trigram index on Document.name', async () => {
+    const rows = await prisma.$queryRaw<IndexRow[]>`
+      SELECT indexname, indexdef
+      FROM pg_indexes
+      WHERE schemaname = 'public'
+        AND tablename = 'Document'
+        AND indexname = 'Document_name_trgm_idx'
+    `;
+
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.indexdef).toContain('USING gin');
+    expect(rows[0]?.indexdef).toContain('gin_trgm_ops');
   });
 });
