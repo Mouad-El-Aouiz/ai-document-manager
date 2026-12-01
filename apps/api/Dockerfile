@@ -3,6 +3,9 @@
 # ────────────────────────────────────────────────────────────────
 FROM node:20-alpine AS builder
 
+# Outils nécessaires pour le service migrate (psql pour RLS et health check)
+RUN apk add --no-cache postgresql-client
+
 RUN corepack enable && corepack prepare pnpm@9.12.0 --activate
 
 WORKDIR /app
