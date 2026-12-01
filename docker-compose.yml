@@ -30,7 +30,7 @@ services:
     container_name: aidm-redis
     restart: unless-stopped
     ports:
-      - '6380:6379'
+      - '6381:6379'
     volumes:
       - redis_data:/data
     command: ['redis-server', '--appendonly', 'yes']
@@ -59,7 +59,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 15s
+      start_period: 60s
     networks: [aidm-network]
 
   # ────────────────────────────────────────────────
@@ -75,6 +75,7 @@ services:
     environment:
       DATABASE_URL: postgresql://aidm_app:${APP_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
       DATABASE_URL_MIGRATE: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
     depends_on:
       postgres:
         condition: service_healthy
@@ -117,6 +118,11 @@ services:
         condition: service_healthy
       minio:
         condition: service_healthy
+      ollama-pull:
+        # Le service sort toujours avec 0, donc on peut garder completed_successfully.
+        # On garde la dépendance pour s'assurer que le pull a été TENTÉ avant de démarrer,
+        # mais un échec de pull ne bloquera plus le démarrage.
+        condition: service_completed_successfully
     networks: [aidm-network]
 
   # ────────────────────────────────────────────────
@@ -152,8 +158,13 @@ services:
         condition: service_healthy
       minio:
         condition: service_healthy
+      ollama-pull:
+        # Le service sort toujours avec 0, donc on peut garder completed_successfully.
+        # On garde la dépendance pour s'assurer que le pull a été TENTÉ avant de démarrer,
+        # mais un échec de pull ne bloquera plus le démarrage.
+        condition: service_completed_successfully
     networks: [aidm-network]
-  
+
   # ────────────────────────────────────────────────
   # Ollama (Embeddings)
   # ────────────────────────────────────────────────
@@ -161,16 +172,53 @@ services:
     image: ollama/ollama:latest
     container_name: aidm-ollama
     restart: unless-stopped
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
     ports:
-      - "11434:11434"
+      - '11434:11434'
     volumes:
       - ollama_data:/root/.ollama
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      test: ['CMD', 'ollama', 'list']
       interval: 10s
       timeout: 5s
-      retries: 5
-      start_period: 10s
+      retries: 20
+      start_period: 120s
+    networks: [aidm-network]
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    container_name: aidm-ollama-pull
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
+    volumes:
+      - ollama_data:/root/.ollama
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - |
+        set -eu
+        MODEL="$${EMBEDDING_MODEL}"
+        echo "▶ Pulling model $$MODEL..."
+        if ollama show "$$MODEL" >/dev/null 2>&1; then
+          echo "✓ Model $$MODEL already present"
+          exit 0
+        fi
+        attempt=1
+        while [ "$$attempt" -le 3 ]; do
+          echo "▶ Attempt $$attempt: pulling $$MODEL..."
+          if ollama pull "$$MODEL"; then
+            echo "✓ Model $$MODEL ready"
+            exit 0
+          fi
+          attempt=$$((attempt + 1))
+          sleep 5
+        done
+        echo "⚠ Failed to pull $$MODEL after 3 attempts"
+        exit 0
     networks: [aidm-network]
 
 volumes:
