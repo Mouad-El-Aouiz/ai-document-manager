@@ -30,7 +30,7 @@ services:
     container_name: aidm-redis
     restart: unless-stopped
     ports:
-      - '6379:6379'
+      - '6380:6379'
     volumes:
       - redis_data:/data
     command: ['redis-server', '--appendonly', 'yes']
@@ -109,7 +109,7 @@ services:
       ALLOWED_MIME_TYPES: ${ALLOWED_MIME_TYPES}
       MAX_FILE_SIZE_BYTES: ${MAX_FILE_SIZE_BYTES}
     ports:
-      - '3000:3000'
+      - '3001:3000'
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -153,11 +153,31 @@ services:
       minio:
         condition: service_healthy
     networks: [aidm-network]
+  
+  # ────────────────────────────────────────────────
+  # Ollama (Embeddings)
+  # ────────────────────────────────────────────────
+  ollama:
+    image: ollama/ollama:latest
+    container_name: aidm-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks: [aidm-network]
 
 volumes:
   postgres_data:
   redis_data:
   minio_data:
+  ollama_data:
 
 networks:
   aidm-network:
