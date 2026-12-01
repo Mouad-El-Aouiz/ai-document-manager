@@ -44,6 +44,11 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
+
+  // Ollama / Embeddings
+  OLLAMA_URL: z.string().url().default('http://ollama:11434'),
+  EMBEDDING_MODEL: z.string().default('nomic-embed-text'),
+  EMBEDDING_DIMENSION: z.coerce.number().int().positive().default(768),
 });
 
 export type Env = z.infer<typeof envSchema>;
