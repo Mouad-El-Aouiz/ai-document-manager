@@ -37,11 +37,7 @@ describe('TokenChunker', () => {
   });
 
   it('respects paragraph boundaries when possible', () => {
-    const text = [
-      'First paragraph. '.repeat(50),
-      '',
-      'Second paragraph. '.repeat(50),
-    ].join('\n\n');
+    const text = ['First paragraph. '.repeat(50), '', 'Second paragraph. '.repeat(50)].join('\n\n');
 
     const result = chunker.chunk(text, { maxTokens: 200, overlapTokens: 20 });
     // Au moins un chunk doit se terminer juste après un \n\n
