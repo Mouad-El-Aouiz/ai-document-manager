@@ -118,11 +118,8 @@ services:
         condition: service_healthy
       minio:
         condition: service_healthy
-      ollama-pull:
-        # Le service sort toujours avec 0, donc on peut garder completed_successfully.
-        # On garde la dépendance pour s'assurer que le pull a été TENTÉ avant de démarrer,
-        # mais un échec de pull ne bloquera plus le démarrage.
-        condition: service_completed_successfully
+      ollama:
+        condition: service_healthy
     networks: [aidm-network]
 
   # ────────────────────────────────────────────────
@@ -158,11 +155,8 @@ services:
         condition: service_healthy
       minio:
         condition: service_healthy
-      ollama-pull:
-        # Le service sort toujours avec 0, donc on peut garder completed_successfully.
-        # On garde la dépendance pour s'assurer que le pull a été TENTÉ avant de démarrer,
-        # mais un échec de pull ne bloquera plus le démarrage.
-        condition: service_completed_successfully
+      ollama:
+        condition: service_healthy
     networks: [aidm-network]
 
   # ────────────────────────────────────────────────
@@ -189,6 +183,7 @@ services:
   ollama-pull:
     image: ollama/ollama:latest
     container_name: aidm-ollama-pull
+    profiles: ["with-model"]
     depends_on:
       ollama:
         condition: service_healthy
