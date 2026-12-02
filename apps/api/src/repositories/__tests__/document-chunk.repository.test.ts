@@ -63,9 +63,7 @@ describe('DocumentChunkRepository', () => {
     await adminPrisma.$disconnect();
   });
 
-  function makeChunks(
-    count: number,
-  ): {
+  function makeChunks(count: number): {
     content: string;
     chunkIndex: number;
     startOffset: number;

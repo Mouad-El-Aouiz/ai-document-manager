@@ -105,7 +105,9 @@ jobs:
         run: pnpm --filter @aidm/shared build
 
       - name: Create pgvector extension
-        run: psql "postgresql://postgres:postgres@localhost:5432/aidm" -c "CREATE EXTENSION IF NOT EXISTS vector;"
+        run: |
+          psql "postgresql://postgres:postgres@localhost:5432/aidm" -c "CREATE EXTENSION IF NOT EXISTS vector;"
+          psql "postgresql://postgres:postgres@localhost:5432/aidm" -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;"
 
       - name: Setup aidm_app role
         run: |
