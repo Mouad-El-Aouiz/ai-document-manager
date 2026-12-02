@@ -4,4 +4,3 @@ export * from './ai/embedding-provider.js';
 export * from './ai/ollama.provider.js';
 export * from './ai/fake.provider.js';
 export * from './ai/types.js';
-
