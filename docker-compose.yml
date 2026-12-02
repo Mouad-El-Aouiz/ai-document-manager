@@ -183,7 +183,7 @@ services:
   ollama-pull:
     image: ollama/ollama:latest
     container_name: aidm-ollama-pull
-    profiles: ["with-model"]
+    profiles: ['with-model']
     depends_on:
       ollama:
         condition: service_healthy
