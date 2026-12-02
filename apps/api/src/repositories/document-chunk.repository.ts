@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import type { TenantTx } from '@aidm/shared';
-import type { ChunkWithEmbedding } from '../services/chunking/types.js';
+import type { ChunkWithEmbedding } from '@aidm/shared';
 
 export interface DocumentChunkRepository {
   deleteByVersion(tx: TenantTx, versionId: string): Promise<number>;

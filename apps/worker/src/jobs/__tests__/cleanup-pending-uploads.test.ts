@@ -43,6 +43,7 @@ describe('cleanupPendingUploads', () => {
       deleteObject: vi.fn(),
       deleteMany: vi.fn(),
       headObject: vi.fn(),
+      getObject: vi.fn(),
     };
     const result = await cleanupPendingUploads({
       prisma,

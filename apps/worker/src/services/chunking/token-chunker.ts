@@ -1,5 +1,6 @@
 import { getEncoding, type Tiktoken } from 'js-tiktoken';
-import type { Chunk, ChunkingOptions } from './types.js';
+import type { Chunk } from '@aidm/shared';
+import type { ChunkingOptions } from './types.js'; 
 import { ChunkingError } from './types.js';
 
 const MIN_TEXT_LENGTH_DEFAULT = 10;
