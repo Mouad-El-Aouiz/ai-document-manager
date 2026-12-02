@@ -63,7 +63,15 @@ describe('DocumentChunkRepository', () => {
     await adminPrisma.$disconnect();
   });
 
-  function makeChunks(count: number): { content: string; chunkIndex: number; startOffset: number; endOffset: number; embedding: number[] }[] {
+  function makeChunks(
+    count: number,
+  ): {
+    content: string;
+    chunkIndex: number;
+    startOffset: number;
+    endOffset: number;
+    embedding: number[];
+  }[] {
     return Array.from({ length: count }, (_, i) => ({
       content: `Chunk content ${String(i)}`,
       chunkIndex: i,
@@ -91,8 +99,11 @@ describe('DocumentChunkRepository', () => {
     expect(count).toBe(3);
 
     // Vérifie que l'embedding est bien stocké et relisible via $queryRaw
-    const rows = await withTenant(appPrisma, orgId, (tx) =>
-      tx.$queryRaw<{ chunkIndex: number; dim: number }[]>`
+    const rows = await withTenant(
+      appPrisma,
+      orgId,
+      (tx) =>
+        tx.$queryRaw<{ chunkIndex: number; dim: number }[]>`
         SELECT "chunkIndex", array_length(string_to_array(trim(both '[]' from embedding::text), ','), 1)::int AS dim
         FROM "DocumentChunk"
         WHERE "documentVersionId" = ${versionId}
