@@ -157,6 +157,8 @@ model DocumentVersion {
   status           DocumentVersionStatus  @default(PENDING_UPLOAD)
   uploadedById     String
   createdAt        DateTime               @default(now())
+  errorCode        String?                
+  errorMessage     String?                
 
   document     Document       @relation("AllVersions", fields: [documentId, organizationId], references: [id, organizationId], onDelete: Cascade, onUpdate: Cascade)
   currentFor   Document?      @relation("CurrentVersion")
@@ -172,17 +174,20 @@ model DocumentChunk {
   id                String                     @id @default(uuid())
   documentId        String
   organizationId    String
-  documentVersionId String?
+  documentVersionId String
   chunkIndex        Int
   content           String
   embedding         Unsupported("vector(768)")?
   embeddingModel    String
+  pageNumber        Int?                       
+  startOffset       Int                        
+  endOffset         Int                        
   createdAt         DateTime                   @default(now())
 
   document Document @relation(fields: [documentId, organizationId], references: [id, organizationId], onDelete: Cascade, onUpdate: Cascade)
-  version  DocumentVersion? @relation(fields: [documentVersionId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  version  DocumentVersion? @relation(fields: [documentVersionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  @@unique([documentId, chunkIndex])
+  @@unique([documentVersionId, chunkIndex])
   @@index([organizationId])
   @@index([documentVersionId])
 }
