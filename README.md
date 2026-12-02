@@ -192,3 +192,17 @@ Le worker `apps/worker` exécute trois jobs récurrents :
 | `purge-old-versions`      | 1x/jour à 4h  | Supprime les versions au-delà de la rétention par plan |
 
 Lancement : `pnpm --filter @aidm/worker dev`.
+
+### Modèle Ollama
+
+Le modèle `nomic-embed-text` (~274 Mo) n'est **pas** téléchargé automatiquement.
+Deux méthodes :
+
+```bash
+# Méthode 1 (recommandée) : pull à la demande après le premier up
+docker compose up -d
+docker compose exec ollama ollama pull nomic-embed-text
+
+# Méthode 2 : activer le profile avec-model (pull automatique)
+docker compose --profile with-model up -d
+```

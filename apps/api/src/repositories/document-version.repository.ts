@@ -12,6 +12,15 @@ export interface DocumentVersionRepository {
   ): Promise<DocumentVersion>;
   findByDocument(tx: TenantTx, documentId: string): Promise<DocumentVersion[]>;
   countByDocument(tx: TenantTx, documentId: string): Promise<number>;
+  updateStatus(
+    tx: TenantTx,
+    versionId: string,
+    data: {
+      status: 'PENDING_UPLOAD' | 'UPLOADED' | 'SCANNING' | 'PROCESSING' | 'READY' | 'FAILED';
+      errorCode?: string | null;
+      errorMessage?: string | null;
+    },
+  ): Promise<DocumentVersion>;
 }
 
 export const documentVersionRepository: DocumentVersionRepository = {
@@ -32,4 +41,13 @@ export const documentVersionRepository: DocumentVersionRepository = {
     }),
 
   countByDocument: (tx, documentId) => tx.documentVersion.count({ where: { documentId } }),
+  updateStatus: (tx, versionId, data) =>
+    tx.documentVersion.update({
+      where: { id: versionId },
+      data: {
+        status: data.status,
+        ...(data.errorCode !== undefined ? { errorCode: data.errorCode } : {}),
+        ...(data.errorMessage !== undefined ? { errorMessage: data.errorMessage } : {}),
+      },
+    }),
 };

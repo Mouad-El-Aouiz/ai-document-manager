@@ -22,3 +22,7 @@ export class ChunkingError extends Error {
     this.name = 'ChunkingError';
   }
 }
+
+export interface ChunkWithEmbedding extends Chunk {
+  embedding: number[];
+}

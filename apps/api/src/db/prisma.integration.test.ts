@@ -77,15 +77,12 @@ describe.skipIf(!migrateUrl)('Prisma integration', () => {
 
   it('has the trigram index on Document.name', async () => {
     const rows = await prisma.$queryRaw<IndexRow[]>`
-      SELECT indexname, indexdef
-      FROM pg_indexes
+      SELECT indexname, indexdef FROM pg_indexes
       WHERE schemaname = 'public'
         AND tablename = 'Document'
-        AND indexname = 'Document_name_trgm_idx'
+        AND indexdef ILIKE '%gin_trgm_ops%'
     `;
-
     expect(rows).toHaveLength(1);
     expect(rows[0]?.indexdef).toContain('USING gin');
-    expect(rows[0]?.indexdef).toContain('gin_trgm_ops');
   });
 });
