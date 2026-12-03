@@ -3,6 +3,7 @@ import {
   DeleteObjectCommand,
   DeleteObjectsCommand,
   HeadObjectCommand,
+  GetObjectCommand,
 } from '@aws-sdk/client-s3';
 import type { Env } from '../config/env.js';
 
@@ -10,6 +11,7 @@ export interface WorkerStorage {
   deleteObject(key: string): Promise<void>;
   deleteMany(keys: string[]): Promise<void>;
   headObject(key: string): Promise<{ size: number } | null>;
+  getObject(key: string): Promise<Buffer>;
 }
 
 export function createWorkerStorage(env: Env): WorkerStorage {
@@ -40,6 +42,14 @@ export function createWorkerStorage(env: Env): WorkerStorage {
       } catch {
         return null;
       }
+    },
+
+    async getObject(key) {
+      const command = new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: key });
+      const response = await client.send(command);
+      if (!response.Body) throw new Error('Empty response body');
+      const bytes = await response.Body.transformToByteArray();
+      return Buffer.from(bytes);
     },
   };
 }

@@ -49,4 +49,10 @@ export class FakeStorageProvider implements StorageProvider {
   _set(key: string, body: string, contentType: string): void {
     this.objects.set(key, { body, contentType });
   }
+
+  getObject(key: string): Promise<Buffer> {
+    const obj = this.objects.get(key);
+    if (!obj) return Promise.reject(new Error(`Key ${key} not found`));
+    return Promise.resolve(Buffer.from(obj.body));
+  }
 }

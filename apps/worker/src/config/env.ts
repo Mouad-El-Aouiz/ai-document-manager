@@ -16,6 +16,9 @@ const envSchema = z.object({
   RETENTION_FREE_VERSIONS: z.coerce.number().int().positive().default(3),
   RETENTION_PRO_VERSIONS: z.coerce.number().int().positive().default(10),
   RETENTION_ENTERPRISE_VERSIONS: z.coerce.number().int().positive().default(50),
+  OLLAMA_URL: z.string().url().default('http://ollama:11434'),
+  EMBEDDING_MODEL: z.string().default('nomic-embed-text'),
+  EMBEDDING_DIMENSION: z.coerce.number().int().positive().default(768),
 });
 
 export type Env = z.infer<typeof envSchema>;
