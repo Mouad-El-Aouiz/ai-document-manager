@@ -39,7 +39,8 @@
     "mammoth": "^1.8.0",
     "pdfjs-dist": "^4.8.69",
     "xlsx": "^0.18.5",
-    "js-tiktoken": "^1.0.15"
+    "js-tiktoken": "^1.0.15",
+    "bullmq": "^5.30.0"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.8",

@@ -106,4 +106,12 @@ export class S3StorageProvider implements StorageProvider {
     });
     await this.internalClient.send(command);
   }
+
+  async getObject(key: string): Promise<Buffer> {
+    const command = new GetObjectCommand({ Bucket: this.bucket, Key: key });
+    const response = await this.internalClient.send(command);
+    if (!response.Body) throw new Error('Empty response body');
+    const bytes = await response.Body.transformToByteArray();
+    return Buffer.from(bytes);
+  }
 }

@@ -18,4 +18,5 @@ export interface StorageProvider {
   copyObject(sourceKey: string, destinationKey: string): Promise<void>;
   deleteObject(key: string): Promise<void>;
   deleteMany(keys: string[]): Promise<void>;
+  getObject(key: string): Promise<Buffer>;
 }
