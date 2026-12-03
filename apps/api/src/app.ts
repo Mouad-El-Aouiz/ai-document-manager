@@ -39,6 +39,7 @@ import { DocumentVersionService } from './services/document-version.service.js';
 import { DocumentVersionController } from './controllers/document-version.controller.js';
 import { TagService } from './services/tag.service.js';
 import { TagController } from './controllers/tag.controller.js';
+import { createDocumentProcessingQueue } from './queues/document-processing.js';
 
 // Repositories
 import { documentRepository } from './repositories/document.repository.js';
@@ -91,6 +92,7 @@ export function createApp(deps: AppDependencies): Express {
   const authService = new AuthService(deps.prisma, deps.env, deps.logger);
 
   const authController = new AuthController(authService, deps.env);
+  const processingQueue = createDocumentProcessingQueue(deps.redis);
   const auditController = new AuditController(auditQueryService);
   const folderController = new FolderController(new FolderService(auditService));
 
@@ -100,11 +102,16 @@ export function createApp(deps: AppDependencies): Express {
     storage,
     auditService,
     deps.env,
+    processingQueue,
   );
   const uploadController = new DocumentUploadController(uploadService);
   const documentController = new DocumentController(new DocumentService(storage, auditService));
   const versionService = new DocumentVersionService(storage, auditService, uploadService);
-  const versionController = new DocumentVersionController(uploadService, versionService);
+  const versionController = new DocumentVersionController(
+    uploadService,
+    versionService,
+    processingQueue,
+  );
   const tagController = new TagController(new TagService(auditService));
 
   // 4. Routes publiques (Health & Docs)

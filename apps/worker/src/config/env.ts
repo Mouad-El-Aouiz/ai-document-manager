@@ -19,6 +19,9 @@ const envSchema = z.object({
   OLLAMA_URL: z.string().url().default('http://ollama:11434'),
   EMBEDDING_MODEL: z.string().default('nomic-embed-text'),
   EMBEDDING_DIMENSION: z.coerce.number().int().positive().default(768),
+  CHUNK_SIZE_TOKENS: z.coerce.number().int().positive().default(512),
+  CHUNK_OVERLAP_TOKENS: z.coerce.number().int().nonnegative().default(64),
+  MAX_CHUNKS_PER_DOCUMENT: z.coerce.number().int().positive().default(5000),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -15,6 +15,25 @@ export class DocumentVersionService {
     private readonly uploadService: DocumentUploadService,
   ) {}
 
+  async getById(tx: TenantTx, versionId: string): Promise<DocumentVersion> {
+    const version = await documentVersionRepository.findById(tx, versionId);
+    if (!version) {
+      throw new AppError(404, 'NOT_FOUND', 'Version not found');
+    }
+    return version;
+  }
+
+  async resetForProcessing(tx: TenantTx, versionId: string): Promise<void> {
+    // getById throw si null, donc pas besoin de re-check ici
+    await this.getById(tx, versionId);
+
+    await documentVersionRepository.updateStatus(tx, versionId, {
+      status: 'UPLOADED',
+      errorCode: null,
+      errorMessage: null,
+    });
+  }
+
   async list(tx: TenantTx, documentId: string): Promise<DocumentVersion[]> {
     const doc = await documentRepository.findById(tx, documentId);
     if (!doc) throw new AppError(404, 'NOT_FOUND', 'Document not found');
@@ -35,6 +54,7 @@ export class DocumentVersionService {
     if (version?.documentId !== documentId) {
       throw new AppError(404, 'NOT_FOUND', 'Version not found');
     }
+    // Après le check ci-dessus, TypeScript sait que `version` n'est pas null
     if (version.status !== 'UPLOADED' && version.status !== 'READY') {
       throw new AppError(400, 'BAD_REQUEST', 'Version is not available for download');
     }
@@ -75,10 +95,8 @@ export class DocumentVersionService {
     const newVersionId = randomUUID();
     const newStorageKey = `org/${orgId}/doc/${documentId}/v/${newVersionId}`;
 
-    // 1. Copie S3 (HORS transaction)
     await this.storage.copyObject(oldVersion.storageKey, newStorageKey);
 
-    // 2. Transaction de confirmation
     try {
       return await withTenant(async (innerTx) => {
         await documentRepository.lockDocument(innerTx, documentId);
@@ -120,7 +138,7 @@ export class DocumentVersionService {
     }
   }
 
-  getRetentionLimit(plan: OrganizationPlan): Promise<number> {
-    return Promise.resolve(this.uploadService.getRetentionLimit(plan));
+  getRetentionLimit(plan: OrganizationPlan): number {
+    return this.uploadService.getRetentionLimit(plan);
   }
 }
