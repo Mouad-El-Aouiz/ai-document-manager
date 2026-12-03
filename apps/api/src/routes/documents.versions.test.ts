@@ -187,4 +187,25 @@ describe('Document Versions (E2E)', () => {
       .set('Authorization', `Bearer ${charlieToken}`);
     expect(res.status).toBe(404);
   });
+
+  it('should return status for a version', async () => {
+    // On récupère la première version du document
+    const versionsRes = await request(app)
+      .get(`/api/v1/documents/${documentId}/versions`)
+      .set('Authorization', `Bearer ${aliceToken}`);
+
+    expect(versionsRes.status).toBe(200);
+    const versions = (versionsRes.body as { versions: { id: string }[] }).versions;
+    const firstVersion = versions[0];
+    if (!firstVersion) throw new Error('No version found');
+
+    const res = await request(app)
+      .get(`/api/v1/documents/${documentId}/versions/${firstVersion.id}/status`)
+      .set('Authorization', `Bearer ${aliceToken}`);
+
+    expect(res.status).toBe(200);
+    expect(['UPLOADED', 'PROCESSING', 'READY', 'FAILED']).toContain(res.body.status);
+    expect(typeof res.body.chunkCount).toBe('number');
+    expect(typeof res.body.skippedForProcessing).toBe('boolean');
+  });
 });

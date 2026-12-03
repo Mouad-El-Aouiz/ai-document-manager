@@ -7,6 +7,16 @@ import type { StorageProvider } from '../infra/storage/index.js';
 import type { AuditService } from './audit.service.js';
 import type { DocumentUploadService } from './document-upload.service.js';
 import { AppError } from '../errors/AppError.js';
+import { documentChunkRepository } from '../repositories/document-chunk.repository.js';
+import type { DocumentVersionStatus } from '@prisma/client';
+
+export interface VersionStatusResult {
+  status: DocumentVersionStatus;
+  chunkCount: number;
+  errorCode: string | null;
+  errorMessage: string | null;
+  skippedForProcessing: boolean;
+}
 
 export class DocumentVersionService {
   constructor(
@@ -140,5 +150,30 @@ export class DocumentVersionService {
 
   getRetentionLimit(plan: OrganizationPlan): number {
     return this.uploadService.getRetentionLimit(plan);
+  }
+
+  async getStatus(
+    tx: TenantTx,
+    documentId: string,
+    versionId: string,
+  ): Promise<VersionStatusResult> {
+    const version = await documentVersionRepository.findById(tx, versionId);
+
+    // 1. Optional chaining au lieu de !version ||
+    if (version?.documentId !== documentId) {
+      throw new AppError(404, 'NOT_FOUND', 'Version not found');
+    }
+
+    const chunkCount = await documentChunkRepository.countByVersion(tx, versionId);
+    const skippedForProcessing = version.mimeType.startsWith('image/');
+
+    return {
+      status: version.status,
+      chunkCount,
+      // 2. On retire les ?? null (Prisma retourne déjà null si vide)
+      errorCode: version.errorCode,
+      errorMessage: version.errorMessage,
+      skippedForProcessing,
+    };
   }
 }

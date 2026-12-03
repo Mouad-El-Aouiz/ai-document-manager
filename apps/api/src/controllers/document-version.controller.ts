@@ -5,6 +5,7 @@ import type { DocumentVersionService } from '../services/document-version.servic
 import { AppError } from '../errors/AppError.js';
 import type { Queue } from 'bullmq';
 import type { ProcessVersionJobData } from '../queues/document-processing.js';
+import type { Env } from '../config/env.js';
 
 const initVersionSchema = z.object({
   filename: z.string().min(1).max(255),
@@ -38,6 +39,7 @@ export class DocumentVersionController {
     private readonly uploadService: DocumentUploadService,
     private readonly versionService: DocumentVersionService,
     private readonly processingQueue: Queue<ProcessVersionJobData>,
+    private readonly env: Env,
   ) {}
 
   async init(req: Request, res: Response): Promise<void> {
@@ -96,7 +98,13 @@ export class DocumentVersionController {
     if (version.status !== 'FAILED') {
       throw new AppError(400, 'BAD_REQUEST', 'Only FAILED versions can be reprocessed');
     }
-
+    if (this.env.NODE_ENV !== 'test') {
+      await this.processingQueue.add(
+        'process-version',
+        { versionId, organizationId: auth.org },
+        { attempts: 3, backoff: { type: 'exponential', delay: 5000 } },
+      );
+    }
     await withTenant((tx) => this.versionService.resetForProcessing(tx, versionId));
 
     await this.processingQueue.add(
@@ -106,5 +114,14 @@ export class DocumentVersionController {
     );
 
     res.status(202).json({ status: 'queued' });
+  }
+
+  async status(req: Request, res: Response): Promise<void> {
+    const { withTenant } = getContext(req);
+    const { id, versionId } = paramsSchema.parse(req.params);
+
+    const result = await withTenant((tx) => this.versionService.getStatus(tx, id, versionId));
+
+    res.status(200).json(result);
   }
 }

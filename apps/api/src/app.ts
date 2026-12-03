@@ -13,6 +13,8 @@ import { z } from 'zod';
 import type { PrismaClient } from './infra/prisma.js';
 import type { Redis } from './infra/redis.js';
 import { createStorageProvider } from './infra/storage/index.js';
+import type { ProcessVersionJobData } from './queues/document-processing.js';
+import type { Queue } from 'bullmq';
 
 // Routes
 import { healthRouter } from './routes/health.js';
@@ -92,7 +94,13 @@ export function createApp(deps: AppDependencies): Express {
   const authService = new AuthService(deps.prisma, deps.env, deps.logger);
 
   const authController = new AuthController(authService, deps.env);
-  const processingQueue = createDocumentProcessingQueue(deps.redis);
+  const processingQueue: Queue<ProcessVersionJobData> =
+    deps.env.NODE_ENV === 'test'
+      ? ({
+          add: () => Promise.resolve({} as unknown),
+          close: () => Promise.resolve(),
+        } as unknown as Queue<ProcessVersionJobData>)
+      : createDocumentProcessingQueue(deps.redis);
   const auditController = new AuditController(auditQueryService);
   const folderController = new FolderController(new FolderService(auditService));
 
@@ -111,6 +119,7 @@ export function createApp(deps: AppDependencies): Express {
     uploadService,
     versionService,
     processingQueue,
+    deps.env,
   );
   const tagController = new TagController(new TagService(auditService));
 

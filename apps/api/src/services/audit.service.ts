@@ -24,6 +24,9 @@ export const AuditActionSchema = z.enum([
   'TAG_DELETE',
   'VERSION_CREATE',
   'VERSION_DELETE',
+  'DOCUMENT_PROCESSING_STARTED',
+  'DOCUMENT_PROCESSING_COMPLETED',
+  'DOCUMENT_PROCESSING_FAILED',
 ]);
 
 export type AuditAction = z.infer<typeof AuditActionSchema>;

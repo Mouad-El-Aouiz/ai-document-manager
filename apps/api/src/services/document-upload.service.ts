@@ -205,6 +205,13 @@ export class DocumentUploadService {
       { versionId, organizationId: orgId },
       { attempts: 3, backoff: { type: 'exponential', delay: 5000 } },
     );
+    if (this.env.NODE_ENV !== 'test') {
+      await this.processingQueue.add(
+        'process-version',
+        { versionId, organizationId: orgId },
+        { attempts: 3, backoff: { type: 'exponential', delay: 5000 } },
+      );
+    }
   }
 
   private async _failVersion(
