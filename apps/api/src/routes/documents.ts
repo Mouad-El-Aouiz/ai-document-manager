@@ -97,5 +97,10 @@ export function documentsRouter(
     requirePermission('document:write'),
     versionController.reprocess.bind(versionController),
   );
+  router.get(
+    '/:id/versions/:versionId/status',
+    requirePermission('document:read'),
+    versionController.status.bind(versionController),
+  );
   return router;
 }
