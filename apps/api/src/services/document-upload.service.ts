@@ -6,6 +6,8 @@ import type { DocumentVersionRepository } from '../repositories/document-version
 import type { AuditService } from './audit.service.js';
 import { AppError } from '../errors/AppError.js';
 import type { Env } from '../config/env.js';
+import type { Queue } from 'bullmq';
+import type { ProcessVersionJobData } from '../queues/document-processing.js';
 
 export interface InitUploadInput {
   filename: string;
@@ -33,6 +35,7 @@ export class DocumentUploadService {
     private readonly storage: StorageProvider,
     private readonly auditService: AuditService,
     private readonly env: Env,
+    private readonly processingQueue: Queue<ProcessVersionJobData>,
   ) {}
 
   private validateFile(input: { mimeType: string; sizeBytes: number }): void {
@@ -196,6 +199,12 @@ export class DocumentUploadService {
         metadata: { versionId, versionNumber: version.versionNumber },
       });
     });
+
+    await this.processingQueue.add(
+      'process-version',
+      { versionId, organizationId: orgId },
+      { attempts: 3, backoff: { type: 'exponential', delay: 5000 } },
+    );
   }
 
   private async _failVersion(

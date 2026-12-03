@@ -10,6 +10,9 @@ import { scheduleJobs } from './scheduler.js';
 import { cleanupPendingUploads } from './jobs/cleanup-pending-uploads.js';
 import { purgeDeletedItems } from './jobs/purge-deleted-items.js';
 import { purgeOldVersions } from './jobs/purge-old-versions.js';
+import { QUEUE_DOCUMENT_PROCESSING, type ProcessVersionJobData } from './queues.js';
+import { processVersion } from './jobs/process-version.js';
+import { createEmbeddingProvider } from './infra/embedding.js';
 
 async function main(): Promise<void> {
   const env = loadEnv();
@@ -18,6 +21,7 @@ async function main(): Promise<void> {
   const prisma = createWorkerPrisma();
   const redis = createWorkerRedis(env.REDIS_URL);
   const storage = createWorkerStorage(env);
+  const embedding = createEmbeddingProvider(env);
 
   const queue = createMaintenanceQueue(redis);
   await scheduleJobs(queue);
@@ -78,6 +82,26 @@ async function main(): Promise<void> {
     logger.info('Worker healthcheck listening on port 3001');
   });
 
+  const processingWorker = new Worker<ProcessVersionJobData>(
+    QUEUE_DOCUMENT_PROCESSING,
+    async (job) => {
+      logger.info({ versionId: job.data.versionId }, 'Processing started');
+      await processVersion(
+        { prisma, storage, embedding, env },
+        job.data.versionId,
+        job.data.organizationId,
+      );
+    },
+    { connection: redis, concurrency: 2 },
+  );
+
+  processingWorker.on('completed', (job) => {
+    logger.info({ versionId: job.data.versionId }, 'Processing completed');
+  });
+  processingWorker.on('failed', (job, err) => {
+    logger.error({ versionId: job?.data.versionId, err }, 'Processing failed');
+  });
+
   const shutdown = async (): Promise<void> => {
     logger.info('Worker shutting down...');
     await new Promise<void>((resolve) => {
@@ -89,6 +113,7 @@ async function main(): Promise<void> {
     await queue.close();
     await redis.quit();
     await prisma.$disconnect();
+    await processingWorker.close();
     process.exit(0);
   };
   process.on('SIGTERM', () => {

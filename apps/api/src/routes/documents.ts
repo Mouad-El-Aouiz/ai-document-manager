@@ -92,6 +92,10 @@ export function documentsRouter(
     requirePermission('document:write'),
     versionController.restore.bind(versionController),
   );
-
+  router.post(
+    '/:id/versions/:versionId/reprocess',
+    requirePermission('document:write'),
+    versionController.reprocess.bind(versionController),
+  );
   return router;
 }
