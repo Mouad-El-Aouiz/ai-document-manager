@@ -25,7 +25,6 @@ export async function processVersion(
 ): Promise<void> {
   const { prisma, storage, embedding, env } = deps;
 
-  // 1. Récupérer la version
   const version = await withTenant(prisma, organizationId, (tx) =>
     tx.documentVersion.findUnique({ where: { id: versionId } }),
   );
@@ -33,24 +32,36 @@ export async function processVersion(
   if (!version) throw new Error(`Version ${versionId} not found`);
   if (version.status === 'READY') return; // Idempotence
 
-  // 2. Passer en PROCESSING
-  await withTenant(prisma, organizationId, (tx) =>
-    tx.documentVersion.update({
+  // Skip images (OCR hors périmètre)
+  if (version.mimeType.startsWith('image/')) {
+    return;
+  }
+
+  // 2. Statut PROCESSING + Audit
+  await withTenant(prisma, organizationId, async (tx) => {
+    await tx.documentVersion.update({
       where: { id: versionId },
       data: { status: 'PROCESSING', errorCode: null, errorMessage: null },
-    }),
-  );
+    });
+    await tx.auditLog.create({
+      data: {
+        action: 'DOCUMENT_PROCESSING_STARTED',
+        entityType: 'DocumentVersion',
+        entityId: versionId,
+        organizationId,
+        userId: version.uploadedById,
+        metadata: { versionNumber: version.versionNumber },
+      },
+    });
+  });
 
   try {
-    // 3. Télécharger le fichier S3 (hors transaction)
     const buffer = await storage.getObject(version.storageKey);
 
-    // 4. Extraction (hors transaction)
     const registry = new ExtractorRegistry();
     const extractor = registry.get(version.mimeType);
     const extracted = await extractor.extract(buffer, version.mimeType);
 
-    // 5. Chunking (hors transaction)
     const chunker = new TokenChunker();
     const chunks = chunker.chunk(extracted.text, {
       maxTokens: env.CHUNK_SIZE_TOKENS,
@@ -60,47 +71,40 @@ export async function processVersion(
 
     if (chunks.length === 0) throw new NoTextLayerError();
 
-    // 6. Embeddings (hors transaction)
     const embeddings = await embedding.embedBatch(chunks.map((c) => c.content));
 
-    // 7. Insertion en base (transaction courte)
     await withTenant(prisma, organizationId, async (tx) => {
-      // Supprimer les anciens chunks (idempotence)
       await tx.documentChunk.deleteMany({ where: { documentVersionId: versionId } });
 
-      // Préparer l'insertion
       const rows = chunks.map((c, i) => {
         const vec = embeddings[i];
         if (!vec) throw new Error(`Embedding missing for chunk ${String(i)}`);
-        const vectorLiteral = `[${vec.join(',')}]`;
-
         return Prisma.sql`(
-          ${randomUUID()}, 
-          ${version.documentId}, 
-          ${organizationId}, 
-          ${versionId},
-          ${c.chunkIndex}, 
-          ${c.content}, 
-          ${vectorLiteral}::vector, 
-          ${embedding.modelName},
-          ${c.pageNumber ?? null}, 
-          ${c.startOffset}, 
-          ${c.endOffset}
+          ${randomUUID()}, ${version.documentId}, ${organizationId}, ${versionId},
+          ${c.chunkIndex}, ${c.content}, ${`[${vec.join(',')}]`}::vector, ${embedding.modelName},
+          ${c.pageNumber ?? null}, ${c.startOffset}, ${c.endOffset}
         )`;
       });
 
       await tx.$executeRaw`
-        INSERT INTO "DocumentChunk" (
-          "id", "documentId", "organizationId", "documentVersionId", 
-          "chunkIndex", "content", "embedding", "embeddingModel", 
-          "pageNumber", "startOffset", "endOffset"
-        ) VALUES ${Prisma.join(rows)}
+        INSERT INTO "DocumentChunk" ("id", "documentId", "organizationId", "documentVersionId", "chunkIndex", "content", "embedding", "embeddingModel", "pageNumber", "startOffset", "endOffset")
+        VALUES ${Prisma.join(rows)}
       `;
 
-      // Mettre à jour le statut à READY
       await tx.documentVersion.update({
         where: { id: versionId },
         data: { status: 'READY' },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          action: 'DOCUMENT_PROCESSING_COMPLETED',
+          entityType: 'DocumentVersion',
+          entityId: versionId,
+          organizationId,
+          userId: version.uploadedById,
+          metadata: { chunkCount: chunks.length },
+        },
       });
     });
   } catch (error: unknown) {
@@ -112,14 +116,22 @@ export async function processVersion(
     else if (error instanceof UnsupportedMimeError) code = 'UNSUPPORTED_MIME';
     else if (error instanceof ChunkingError) code = error.reason;
 
-    // Mettre à jour le statut à FAILED
-    await withTenant(prisma, organizationId, (tx) =>
-      tx.documentVersion.update({
+    await withTenant(prisma, organizationId, async (tx) => {
+      await tx.documentVersion.update({
         where: { id: versionId },
         data: { status: 'FAILED', errorCode: code, errorMessage: message.slice(0, 500) },
-      }),
-    );
-
-    throw error; // On relance pour que BullMQ gère le retry
+      });
+      await tx.auditLog.create({
+        data: {
+          action: 'DOCUMENT_PROCESSING_FAILED',
+          entityType: 'DocumentVersion',
+          entityId: versionId,
+          organizationId,
+          userId: version.uploadedById,
+          metadata: { errorCode: code, errorMessage: message.slice(0, 500) },
+        },
+      });
+    });
+    throw error;
   }
 }
