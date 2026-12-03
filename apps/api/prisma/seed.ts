@@ -186,7 +186,76 @@ async function main(): Promise<void> {
       },
     });
 
-    console.log('Seed completed: Acme Corp + Beta Corp ready (users, folders, tags, versions).');
+    // ─── Document avec chunks indexés (démo) ───
+    const indexedDocId = 'seed-document-indexed-demo';
+    const indexedVersionId = 'seed-version-indexed-demo';
+    const existingIndexed = await tx.document.findUnique({ where: { id: indexedDocId } });
+
+    if (!existingIndexed) {
+      await tx.documentVersion.create({
+        data: {
+          id: indexedVersionId,
+          documentId: indexedDocId,
+          organizationId: acme.id,
+          versionNumber: 1,
+          storageKey: `org/${acme.id}/doc/${indexedDocId}/v/${indexedVersionId}`,
+          originalFilename: 'guide-utilisation.txt',
+          mimeType: 'text/plain',
+          sizeBytes: 1024,
+          checksumSha256: '',
+          status: 'READY',
+          uploadedById: alice.id,
+        },
+      });
+      await tx.document.create({
+        data: {
+          id: indexedDocId,
+          name: 'Guide utilisateur.txt',
+          folderId: contracts2025.id,
+          organizationId: acme.id,
+          uploadedById: alice.id,
+          currentVersionId: indexedVersionId,
+          metadata: { author: 'Alice', category: 'guide', year: 2026 },
+        },
+      });
+
+      // Chunks pré-indexés (via SQL brut pour l'embedding)
+      const sampleChunks = [
+        'Bienvenue dans AI Document Manager. Cette plateforme permet de centraliser vos documents.',
+        'La recherche sémantique vous permet de trouver un document par son sens, pas seulement par mots-clés.',
+        'Le pipeline IA extrait automatiquement le texte de vos fichiers et les indexe pour la recherche.',
+      ];
+
+      for (let i = 0; i < sampleChunks.length; i++) {
+        const chunkContent = sampleChunks[i];
+        if (!chunkContent) continue;
+        // Vecteur factice déterministe de 768 dims (normé)
+        const vector = Array.from({ length: 768 }, (_, k) => Math.sin(i * 100 + k) / 30);
+        const vectorLiteral = `[${vector.join(',')}]`;
+
+        await tx.$executeRaw`
+          INSERT INTO "DocumentChunk" (
+            "id", "documentId", "organizationId", "documentVersionId",
+            "chunkIndex", "content", "embedding", "embeddingModel",
+            "pageNumber", "startOffset", "endOffset"
+          ) VALUES (
+            ${`seed-chunk-${String(i)}`},
+            ${indexedDocId},
+            ${acme.id},
+            ${indexedVersionId},
+            ${i},
+            ${chunkContent},
+            ${vectorLiteral}::vector,
+            ${'nomic-embed-text'},
+            ${null},
+            ${i * 100},
+            ${i * 100 + chunkContent.length}
+          )
+        `;
+      }
+    }
+
+    console.log('Seed completed: Acme Corp + Beta Corp ready (with indexed demo document).');
   });
 }
 

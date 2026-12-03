@@ -30,14 +30,14 @@ export async function processVersion(
   );
 
   if (!version) throw new Error(`Version ${versionId} not found`);
-  if (version.status === 'READY') return; // Idempotence
+  if (version.status === 'READY') return;
 
   // Skip images (OCR hors périmètre)
   if (version.mimeType.startsWith('image/')) {
     return;
   }
 
-  // 2. Statut PROCESSING + Audit
+  // Statut PROCESSING + Audit
   await withTenant(prisma, organizationId, async (tx) => {
     await tx.documentVersion.update({
       where: { id: versionId },
@@ -80,15 +80,26 @@ export async function processVersion(
         const vec = embeddings[i];
         if (!vec) throw new Error(`Embedding missing for chunk ${String(i)}`);
         return Prisma.sql`(
-          ${randomUUID()}, ${version.documentId}, ${organizationId}, ${versionId},
-          ${c.chunkIndex}, ${c.content}, ${`[${vec.join(',')}]`}::vector, ${embedding.modelName},
-          ${c.pageNumber ?? null}, ${c.startOffset}, ${c.endOffset}
+          ${randomUUID()}, 
+          ${version.documentId}, 
+          ${organizationId}, 
+          ${versionId},
+          ${c.chunkIndex}, 
+          ${c.content}, 
+          ${`[${vec.join(',')}]`}::vector, 
+          ${embedding.modelName},
+          ${c.pageNumber ?? null}, 
+          ${c.startOffset}, 
+          ${c.endOffset}
         )`;
       });
 
       await tx.$executeRaw`
-        INSERT INTO "DocumentChunk" ("id", "documentId", "organizationId", "documentVersionId", "chunkIndex", "content", "embedding", "embeddingModel", "pageNumber", "startOffset", "endOffset")
-        VALUES ${Prisma.join(rows)}
+        INSERT INTO "DocumentChunk" (
+          "id", "documentId", "organizationId", "documentVersionId", 
+          "chunkIndex", "content", "embedding", "embeddingModel", 
+          "pageNumber", "startOffset", "endOffset"
+        ) VALUES ${Prisma.join(rows)}
       `;
 
       await tx.documentVersion.update({
@@ -107,6 +118,7 @@ export async function processVersion(
         },
       });
     });
+
   } catch (error: unknown) {
     let code = 'PROCESSING_ERROR';
     const message = error instanceof Error ? error.message : 'Unknown error';
