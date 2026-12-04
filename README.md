@@ -211,7 +211,6 @@ docker compose --profile with-model up -d
 
 Le pipeline transforme automatiquement chaque document uploadé en chunks indexés.
 
-
 ### Flux de traitement
 
 Upload complet (POST /uploads/:versionId/complete)
@@ -223,6 +222,7 @@ Queue BullMQ "document-processing"
 ↓
 
 Worker :
+
 1. Téléchargement S3
 2. Extraction texte (PDF/DOCX/XLSX/TXT)
 3. Chunking token-based (512 tokens, overlap 64)
@@ -233,35 +233,34 @@ Worker :
 
 Statut : UPLOADED → PROCESSING → READY (ou FAILED)
 
-
 ### Statuts et codes d'erreur
 
-| Statut | Signification |
-|---|---|
-| `UPLOADED` | Fichier sur S3, en attente de traitement (ou image skippée) |
-| `PROCESSING` | Traitement en cours |
-| `READY` | Chunks indexés, prêt pour la recherche |
-| `FAILED` | Échec du traitement (voir `errorCode`) |
+| Statut       | Signification                                               |
+| ------------ | ----------------------------------------------------------- |
+| `UPLOADED`   | Fichier sur S3, en attente de traitement (ou image skippée) |
+| `PROCESSING` | Traitement en cours                                         |
+| `READY`      | Chunks indexés, prêt pour la recherche                      |
+| `FAILED`     | Échec du traitement (voir `errorCode`)                      |
 
-| `errorCode` | Cause |
-|---|---|
-| `NO_TEXT_LAYER` | PDF scanné sans OCR |
-| `CORRUPTED_FILE` | Fichier invalide |
-| `UNSUPPORTED_MIME` | Format non supporté |
-| `TOO_MANY_CHUNKS` | Document trop volumineux (> 5000 chunks) |
-| `DIMENSION_MISMATCH` | Embedding de mauvaise taille |
-| `PROCESSING_ERROR` | Erreur générique |
+| `errorCode`          | Cause                                    |
+| -------------------- | ---------------------------------------- |
+| `NO_TEXT_LAYER`      | PDF scanné sans OCR                      |
+| `CORRUPTED_FILE`     | Fichier invalide                         |
+| `UNSUPPORTED_MIME`   | Format non supporté                      |
+| `TOO_MANY_CHUNKS`    | Document trop volumineux (> 5000 chunks) |
+| `DIMENSION_MISMATCH` | Embedding de mauvaise taille             |
+| `PROCESSING_ERROR`   | Erreur générique                         |
 
 ### Configuration
 
-| Variable | Défaut | Description |
-|---|---|---|
-| `OLLAMA_URL` | `http://ollama:11434` | Endpoint Ollama |
-| `EMBEDDING_MODEL` | `nomic-embed-text` | Modèle d'embedding |
-| `EMBEDDING_DIMENSION` | `768` | Dimension (fixée par le modèle) |
-| `CHUNK_SIZE_TOKENS` | `512` | Taille cible des chunks |
-| `CHUNK_OVERLAP_TOKENS` | `64` | Overlap entre chunks |
-| `MAX_CHUNKS_PER_DOCUMENT` | `5000` | Garde-fou |
+| Variable                  | Défaut                | Description                     |
+| ------------------------- | --------------------- | ------------------------------- |
+| `OLLAMA_URL`              | `http://ollama:11434` | Endpoint Ollama                 |
+| `EMBEDDING_MODEL`         | `nomic-embed-text`    | Modèle d'embedding              |
+| `EMBEDDING_DIMENSION`     | `768`                 | Dimension (fixée par le modèle) |
+| `CHUNK_SIZE_TOKENS`       | `512`                 | Taille cible des chunks         |
+| `CHUNK_OVERLAP_TOKENS`    | `64`                  | Overlap entre chunks            |
+| `MAX_CHUNKS_PER_DOCUMENT` | `5000`                | Garde-fou                       |
 
 ### Reprocesser un document
 
@@ -275,7 +274,7 @@ curl -X POST http://localhost:3000/api/v1/documents/{id}/versions/{versionId}/re
 
 ### Suivre l'avancement
 
-```bash 
+```bash
 curl http://localhost:3000/api/v1/documents/{id}/versions/{versionId}/status \
   -H "Authorization: Bearer $TOKEN"
 # → { "status": "READY", "chunkCount": 12, "errorCode": null, ... }
@@ -285,7 +284,7 @@ curl http://localhost:3000/api/v1/documents/{id}/versions/{versionId}/status \
 
 Le modèle nomic-embed-text (~274 Mo) n'est pas téléchargé automatiquement :
 
-```bash 
+```bash
 docker compose up -d
 docker compose exec ollama ollama pull nomic-embed-text
 ```

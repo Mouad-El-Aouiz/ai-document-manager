@@ -83,11 +83,7 @@ describe('AI Pipeline (full lifecycle)', () => {
     const embedding = new FakeEmbeddingProvider(768);
 
     // Le processVersion a la signature (deps, versionId, orgId)
-    await processVersion(
-      { prisma: adminPrisma, storage, embedding, env },
-      versionId,
-      orgId,
-    );
+    await processVersion({ prisma: adminPrisma, storage, embedding, env }, versionId, orgId);
 
     const version = await adminPrisma.documentVersion.findUniqueOrThrow({
       where: { id: versionId },

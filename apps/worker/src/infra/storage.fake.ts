@@ -3,9 +3,15 @@ import type { WorkerStorage } from './storage.js';
 export class FakeStorageProvider implements WorkerStorage {
   private objects = new Map<string, string>();
 
-  deleteObject(): Promise<void> { return Promise.resolve(); }
-  deleteMany(): Promise<void> { return Promise.resolve(); }
-  headObject(): Promise<{ size: number } | null> { return Promise.resolve(null); }
+  deleteObject(): Promise<void> {
+    return Promise.resolve();
+  }
+  deleteMany(): Promise<void> {
+    return Promise.resolve();
+  }
+  headObject(): Promise<{ size: number } | null> {
+    return Promise.resolve(null);
+  }
 
   getObject(key: string): Promise<Buffer> {
     const obj = this.objects.get(key);

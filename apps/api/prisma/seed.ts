@@ -192,6 +192,17 @@ async function main(): Promise<void> {
     const existingIndexed = await tx.document.findUnique({ where: { id: indexedDocId } });
 
     if (!existingIndexed) {
+      await tx.document.create({
+        data: {
+          id: indexedDocId,
+          name: 'Guide utilisateur.txt',
+          folderId: 'seed-folder-contracts',
+          organizationId: acme.id,
+          uploadedById: alice.id,
+          currentVersionId: null,
+          metadata: { author: 'Alice', category: 'guide', year: 2026 },
+        },
+      });
       await tx.documentVersion.create({
         data: {
           id: indexedVersionId,
@@ -207,16 +218,9 @@ async function main(): Promise<void> {
           uploadedById: alice.id,
         },
       });
-      await tx.document.create({
-        data: {
-          id: indexedDocId,
-          name: 'Guide utilisateur.txt',
-          folderId: contracts2025.id,
-          organizationId: acme.id,
-          uploadedById: alice.id,
-          currentVersionId: indexedVersionId,
-          metadata: { author: 'Alice', category: 'guide', year: 2026 },
-        },
+      await tx.document.update({
+        where: { id: indexedDocId },
+        data: { currentVersionId: indexedVersionId },
       });
 
       // Chunks pré-indexés (via SQL brut pour l'embedding)
@@ -229,7 +233,6 @@ async function main(): Promise<void> {
       for (let i = 0; i < sampleChunks.length; i++) {
         const chunkContent = sampleChunks[i];
         if (!chunkContent) continue;
-        // Vecteur factice déterministe de 768 dims (normé)
         const vector = Array.from({ length: 768 }, (_, k) => Math.sin(i * 100 + k) / 30);
         const vectorLiteral = `[${vector.join(',')}]`;
 

@@ -118,7 +118,6 @@ export async function processVersion(
         },
       });
     });
-
   } catch (error: unknown) {
     let code = 'PROCESSING_ERROR';
     const message = error instanceof Error ? error.message : 'Unknown error';
