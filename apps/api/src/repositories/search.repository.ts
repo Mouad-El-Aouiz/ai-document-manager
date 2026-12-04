@@ -145,8 +145,7 @@ export const searchRepository: SearchRepository = {
     }));
 
     const last = results[results.length - 1];
-    const nextCursor =
-      hasMore && last ? { rank: last.rank, id: last.chunkId } : null;
+    const nextCursor = hasMore && last ? { rank: last.rank, id: last.chunkId } : null;
 
     return { results, nextCursor };
   },

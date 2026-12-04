@@ -85,7 +85,9 @@ describe('SearchRepository (full-text)', () => {
   });
 
   it('respects RLS isolation (other org sees nothing)', async () => {
-    const betaOrg = await adminPrisma.organization.findUniqueOrThrow({ where: { slug: 'beta-corp' } });
+    const betaOrg = await adminPrisma.organization.findUniqueOrThrow({
+      where: { slug: 'beta-corp' },
+    });
     const result = await withTenant(appPrisma, betaOrg.id, (tx) =>
       searchRepository.searchFullText(tx, { query: 'recherche', limit: 10 }),
     );

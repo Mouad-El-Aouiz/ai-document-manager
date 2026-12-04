@@ -1,8 +1,5 @@
 import type { TenantTx } from '@aidm/shared';
-import {
-  searchRepository,
-  type FullTextSearchResult,
-} from '../repositories/search.repository.js';
+import { searchRepository, type FullTextSearchResult } from '../repositories/search.repository.js';
 import { AppError } from '../errors/AppError.js';
 
 const MIN_QUERY_LENGTH = 2;
@@ -62,8 +59,7 @@ export class SearchService {
     }
 
     const limit = Math.min(input.limit ?? DEFAULT_LIMIT, MAX_LIMIT);
-    const cursor =
-      input.cursor !== undefined ? decodeCursor(input.cursor) : undefined;
+    const cursor = input.cursor !== undefined ? decodeCursor(input.cursor) : undefined;
 
     const result = await searchRepository.searchFullText(tx, {
       query: trimmed,
