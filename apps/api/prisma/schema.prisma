@@ -104,6 +104,7 @@ model Document {
   metadata         Json? 
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
+  searchVector     Unsupported("tsvector")?
 
   folder         Folder?           @relation(fields: [folderId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Cascade)
@@ -182,7 +183,8 @@ model DocumentChunk {
   embeddingModel    String
   pageNumber        Int?                       
   startOffset       Int                        
-  endOffset         Int                        
+  endOffset         Int 
+  searchVector      Unsupported("tsvector")?                     
   createdAt         DateTime                   @default(now())
 
   document Document @relation(fields: [documentId, organizationId], references: [id, organizationId], onDelete: Cascade, onUpdate: Cascade)
