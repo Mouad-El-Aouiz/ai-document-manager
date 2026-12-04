@@ -436,6 +436,62 @@ registry.registerPath({
   responses: { 204: { description: 'Deleted' } },
 });
 
+// ───────── Processing ─────────
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/documents/{id}/versions/{versionId}/status',
+  tags: ['Documents'],
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: z.object({
+      id: z.string().uuid(),
+      versionId: z.string().uuid(),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Processing status',
+      content: {
+        'application/json': {
+          schema: z.object({
+            status: z.enum([
+              'PENDING_UPLOAD',
+              'UPLOADED',
+              'SCANNING',
+              'PROCESSING',
+              'READY',
+              'FAILED',
+            ]),
+            chunkCount: z.number(),
+            errorCode: z.string().nullable(),
+            errorMessage: z.string().nullable(),
+            skippedForProcessing: z.boolean(),
+          }),
+        },
+      },
+    },
+    404: { description: 'Version not found' },
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/documents/{id}/versions/{versionId}/reprocess',
+  tags: ['Documents'],
+  security: [{ bearerAuth: [] }],
+  request: {
+    params: z.object({
+      id: z.string().uuid(),
+      versionId: z.string().uuid(),
+    }),
+  },
+  responses: {
+    202: { description: 'Reprocessing queued' },
+    400: { description: 'Only FAILED versions can be reprocessed' },
+    404: { description: 'Version not found' },
+  },
+});
+
 // ───────── Audit ─────────
 registry.registerPath({
   method: 'get',
