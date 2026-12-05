@@ -243,7 +243,7 @@ export const searchRepository: SearchRepository = {
         d."folderId" AS "docFolderId",
         v.id AS "versionId",
         v."versionNumber",
-        v.mimeType,
+        v."mimeType",
         v."originalFilename"
       FROM "DocumentChunk" c
       INNER JOIN "Document" d ON d.id = c."documentId"
