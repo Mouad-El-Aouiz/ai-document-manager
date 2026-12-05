@@ -1,8 +1,8 @@
 import { describe, expect, it, beforeAll, afterAll } from 'vitest';
 import { PrismaClient } from '@prisma/client';
-import { withTenant } from '@aidm/shared';
 import { searchRepository } from '../search.repository.js';
 import { SearchService } from '../../services/search.service.js';
+import { withTenant, FakeEmbeddingProvider } from '@aidm/shared';
 
 const appUrl = process.env.DATABASE_URL;
 if (!appUrl) throw new Error('DATABASE_URL required');
@@ -98,7 +98,7 @@ describe('SearchRepository (full-text)', () => {
 
 describe('SearchService', () => {
   let orgId = '';
-  const service = new SearchService();
+  const service = new SearchService(new FakeEmbeddingProvider(768));
 
   beforeAll(async () => {
     const org = await adminPrisma.organization.findUniqueOrThrow({ where: { slug: 'acme-corp' } });
