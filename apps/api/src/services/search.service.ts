@@ -3,6 +3,7 @@ import {
   searchRepository,
   type FullTextSearchResult,
   type VectorChunkMatch,
+  type HybridChunkResult,
 } from '../repositories/search.repository.js';
 import { AppError } from '../errors/AppError.js';
 
@@ -55,6 +56,16 @@ function decodeCursor(cursor: string): CursorPayload {
   } catch {
     throw new AppError(400, 'VALIDATION_ERROR', 'Invalid cursor');
   }
+}
+
+export interface HybridSearchInput {
+  query: string;
+  limit?: number;
+  folderId?: string | null;
+  tagName?: string;
+  documentId?: string;
+  minSimilarity?: number;
+  rrfK?: number;
 }
 
 export class SearchService {
@@ -129,5 +140,41 @@ export class SearchService {
     });
 
     return { results: result.results };
+  }
+
+  async searchHybrid(
+    tx: TenantTx,
+    input: HybridSearchInput,
+  ): Promise<{ results: HybridChunkResult[] }> {
+    const trimmed = input.query.trim();
+    if (trimmed.length < MIN_QUERY_LENGTH) {
+      throw new AppError(
+        400,
+        'VALIDATION_ERROR',
+        `Query must be at least ${String(MIN_QUERY_LENGTH)} characters`,
+      );
+    }
+
+    const limit = Math.min(input.limit ?? DEFAULT_LIMIT, MAX_LIMIT);
+
+    const embedding = await this.embeddingProvider.embedOne(trimmed);
+    if (embedding.length !== this.embeddingProvider.dimension) {
+      throw new AppError(
+        500,
+        'INTERNAL_ERROR',
+        `Embedding dimension mismatch: expected ${String(this.embeddingProvider.dimension)}, got ${String(embedding.length)}`,
+      );
+    }
+
+    return searchRepository.searchHybrid(tx, {
+      query: trimmed,
+      embedding,
+      limit,
+      folderId: input.folderId,
+      tagName: input.tagName,
+      documentId: input.documentId,
+      minSimilarity: input.minSimilarity,
+      rrfK: input.rrfK,
+    });
   }
 }
