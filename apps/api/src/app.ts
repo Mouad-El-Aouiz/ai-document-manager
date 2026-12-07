@@ -133,7 +133,7 @@ export function createApp(deps: AppDependencies): Express {
 
   // 4. Routes publiques (Health & Docs)
   app.use(healthRouter(deps.prisma, deps.redis));
-  app.use('/api/v1/docs', docsRouter(deps.env)); // ATTENTION : si ton docsRouter gère déjà /docs, adapte le path
+  app.use('/api/v1/docs', docsRouter(deps.env));
 
   // 5. Routes métier
   app.get('/', (_req, res) => {
