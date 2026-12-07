@@ -12,6 +12,7 @@ const searchQuerySchema = z.object({
   tag: z.string().optional(),
   documentId: z.string().uuid().optional(),
   minSimilarity: z.coerce.number().min(-1).max(1).optional(),
+  highlight: z.enum(['true', 'false']).default('true'),
 });
 
 function getContext(req: Request) {
@@ -22,11 +23,12 @@ function getContext(req: Request) {
 }
 
 export class SearchController {
-  constructor(private readonly searchService: SearchService) {}
+  constructor(private readonly searchService: SearchService) { }
 
   async search(req: Request, res: Response): Promise<void> {
     const withTenant = getContext(req);
     const parsed = searchQuerySchema.parse(req.query);
+    const highlight = parsed.highlight === 'true';
 
     // folderId : 'null' littéral → null (racine), uuid → dossier, absent → tous
     let folderId: string | null | undefined;
@@ -47,6 +49,7 @@ export class SearchController {
           limit: parsed.limit,
           cursor: parsed.cursor,
           ...commonFilters,
+          highlight,
         }),
       );
       res.status(200).json({ mode: 'fulltext', ...result });
@@ -60,6 +63,7 @@ export class SearchController {
           limit: parsed.limit,
           ...commonFilters,
           minSimilarity: parsed.minSimilarity,
+          highlight,
         }),
       );
       res.status(200).json({ mode: 'vector', ...result });
@@ -73,6 +77,7 @@ export class SearchController {
         limit: parsed.limit,
         ...commonFilters,
         minSimilarity: parsed.minSimilarity,
+        highlight,
       }),
     );
     res.status(200).json({ mode: 'hybrid', ...result });
