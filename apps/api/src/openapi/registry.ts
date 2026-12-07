@@ -542,6 +542,10 @@ const SearchResultSchema = z.object({
     mimeType: z.string(),
     originalFilename: z.string(),
   }),
+  snippet: z.string(),
+  snippetStartOffset: z.number(),
+  snippetEndOffset: z.number(),
+  hasHighlight: z.boolean(),
 });
 
 registry.register('SearchResult', SearchResultSchema);
@@ -561,6 +565,7 @@ registry.registerPath({
       tag: z.string().optional(),
       documentId: z.string().uuid().optional(),
       minSimilarity: z.string().optional(),
+      highlight: z.string().optional(),
     }),
   },
   responses: {
