@@ -27,7 +27,6 @@ import { docsRouter } from './routes/docs.js';
 import { auditLogsRouter } from './routes/audit-logs.js';
 import { searchRouter } from './routes/search.js';
 
-
 // Controllers & Services
 import { AuthController } from './controllers/auth.controller.js';
 import { AuthService } from './services/auth.service.js';
@@ -78,14 +77,14 @@ export function createApp(deps: AppDependencies): Express {
         deps.env.NODE_ENV === 'production'
           ? true
           : {
-            directives: {
-              defaultSrc: ["'self'"],
-              scriptSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
-              styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
-              imgSrc: ["'self'", 'data:', 'https://unpkg.com'],
-              connectSrc: ["'self'", 'https://unpkg.com'],
+              directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
+                styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
+                imgSrc: ["'self'", 'data:', 'https://unpkg.com'],
+                connectSrc: ["'self'", 'https://unpkg.com'],
+              },
             },
-          },
     }),
   );
   app.use(cors({ origin: deps.env.CORS_ORIGINS, credentials: true }));
@@ -102,9 +101,9 @@ export function createApp(deps: AppDependencies): Express {
   const processingQueue: Queue<ProcessVersionJobData> =
     deps.env.NODE_ENV === 'test'
       ? ({
-        add: () => Promise.resolve({} as unknown),
-        close: () => Promise.resolve(),
-      } as unknown as Queue<ProcessVersionJobData>)
+          add: () => Promise.resolve({} as unknown),
+          close: () => Promise.resolve(),
+        } as unknown as Queue<ProcessVersionJobData>)
       : createDocumentProcessingQueue(deps.redis);
   const auditController = new AuditController(auditQueryService);
   const folderController = new FolderController(new FolderService(auditService));

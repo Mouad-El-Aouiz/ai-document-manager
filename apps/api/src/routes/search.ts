@@ -6,20 +6,12 @@ import { authenticate } from '../middlewares/authenticate.js';
 import { tenantMiddleware } from '../middlewares/tenant.middleware.js';
 import { requirePermission } from '../middlewares/rbac.js';
 
-export function searchRouter(
-  controller: SearchController,
-  env: Env,
-  prisma: PrismaClient,
-): Router {
+export function searchRouter(controller: SearchController, env: Env, prisma: PrismaClient): Router {
   const router = Router();
   router.use(authenticate(env));
   router.use(tenantMiddleware(prisma));
 
-  router.get(
-    '/',
-    requirePermission('document:read'),
-    controller.search.bind(controller),
-  );
+  router.get('/', requirePermission('document:read'), controller.search.bind(controller));
 
   return router;
 }

@@ -69,7 +69,7 @@ function decodeCursor(cursor: string): CursorPayload {
 }
 
 export class SearchService {
-  constructor(private readonly embeddingProvider: EmbeddingProvider) { }
+  constructor(private readonly embeddingProvider: EmbeddingProvider) {}
 
   async searchFullText(
     tx: TenantTx,
