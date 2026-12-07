@@ -23,7 +23,7 @@ function getContext(req: Request) {
 }
 
 export class SearchController {
-  constructor(private readonly searchService: SearchService) { }
+  constructor(private readonly searchService: SearchService) {}
 
   async search(req: Request, res: Response): Promise<void> {
     const withTenant = getContext(req);

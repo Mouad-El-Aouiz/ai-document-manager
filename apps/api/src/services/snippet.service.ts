@@ -1,12 +1,12 @@
 export interface SnippetResult {
-  snippet: string;          // HTML échappé, avec <mark> autour des matches
+  snippet: string; // HTML échappé, avec <mark> autour des matches
   snippetStartOffset: number;
   snippetEndOffset: number;
   hasHighlight: boolean;
 }
 
 export interface HighlightOptions {
-  windowSize?: number;   // chars autour du premier match (défaut 160)
+  windowSize?: number; // chars autour du premier match (défaut 160)
   minWordLength?: number; // ignorer les mots < 3 chars (défaut 3)
 }
 
@@ -64,10 +64,7 @@ export function generateSnippet(
   }
 
   // 2. Construire la regex (échappée, case-insensitive)
-  const pattern = new RegExp(
-    `\\b(${words.map(escapeRegex).join('|')})\\b`,
-    'i',
-  );
+  const pattern = new RegExp(`\\b(${words.map(escapeRegex).join('|')})\\b`, 'i');
   const firstMatch = pattern.exec(content);
 
   // 3. Pas de match → snippet tronqué depuis le début

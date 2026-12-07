@@ -77,7 +77,7 @@ function decodeCursor(cursor: string): CursorPayload {
 }
 
 export class SearchService {
-  constructor(private readonly embeddingProvider: EmbeddingProvider) { }
+  constructor(private readonly embeddingProvider: EmbeddingProvider) {}
 
   async searchFullText(
     tx: TenantTx,
@@ -88,7 +88,11 @@ export class SearchService {
   }> {
     const trimmed = input.query.trim();
     if (trimmed.length < MIN_QUERY_LENGTH) {
-      throw new AppError(400, 'VALIDATION_ERROR', `Query must be at least ${String(MIN_QUERY_LENGTH)} characters`);
+      throw new AppError(
+        400,
+        'VALIDATION_ERROR',
+        `Query must be at least ${String(MIN_QUERY_LENGTH)} characters`,
+      );
     }
 
     const limit = Math.min(input.limit ?? DEFAULT_LIMIT, MAX_LIMIT);
@@ -106,16 +110,16 @@ export class SearchService {
     const highlight = input.highlight !== false;
     const enriched = highlight
       ? result.results.map((r) => {
-        const s = generateSnippet(r.content, trimmed);
-        return { ...r, ...s };
-      })
+          const s = generateSnippet(r.content, trimmed);
+          return { ...r, ...s };
+        })
       : result.results.map((r) => ({
-        ...r,
-        snippet: r.content.slice(0, 160),
-        snippetStartOffset: 0,
-        snippetEndOffset: Math.min(r.content.length, 160),
-        hasHighlight: false,
-      }));
+          ...r,
+          snippet: r.content.slice(0, 160),
+          snippetStartOffset: 0,
+          snippetEndOffset: Math.min(r.content.length, 160),
+          hasHighlight: false,
+        }));
 
     return {
       results: enriched,
@@ -132,13 +136,21 @@ export class SearchService {
   ): Promise<{ results: SearchResultWithSnippet<VectorChunkMatch>[] }> {
     const trimmed = input.query.trim();
     if (trimmed.length < MIN_QUERY_LENGTH) {
-      throw new AppError(400, 'VALIDATION_ERROR', `Query must be at least ${String(MIN_QUERY_LENGTH)} characters`);
+      throw new AppError(
+        400,
+        'VALIDATION_ERROR',
+        `Query must be at least ${String(MIN_QUERY_LENGTH)} characters`,
+      );
     }
 
     const limit = Math.min(input.limit ?? DEFAULT_LIMIT, MAX_LIMIT);
     const embedding = await this.embeddingProvider.embedOne(trimmed);
     if (embedding.length !== this.embeddingProvider.dimension) {
-      throw new AppError(500, 'INTERNAL_ERROR', `Embedding dimension mismatch: expected ${String(this.embeddingProvider.dimension)}, got ${String(embedding.length)}`);
+      throw new AppError(
+        500,
+        'INTERNAL_ERROR',
+        `Embedding dimension mismatch: expected ${String(this.embeddingProvider.dimension)}, got ${String(embedding.length)}`,
+      );
     }
 
     const result = await searchRepository.searchVector(tx, {
@@ -153,16 +165,16 @@ export class SearchService {
     const highlight = input.highlight !== false;
     const enriched = highlight
       ? result.results.map((r) => {
-        const s = generateSnippet(r.content, trimmed);
-        return { ...r, ...s };
-      })
+          const s = generateSnippet(r.content, trimmed);
+          return { ...r, ...s };
+        })
       : result.results.map((r) => ({
-        ...r,
-        snippet: r.content.slice(0, 160),
-        snippetStartOffset: 0,
-        snippetEndOffset: Math.min(r.content.length, 160),
-        hasHighlight: false,
-      }));
+          ...r,
+          snippet: r.content.slice(0, 160),
+          snippetStartOffset: 0,
+          snippetEndOffset: Math.min(r.content.length, 160),
+          hasHighlight: false,
+        }));
 
     return { results: enriched };
   }
@@ -173,7 +185,11 @@ export class SearchService {
   ): Promise<{ results: SearchResultWithSnippet<HybridChunkResult>[] }> {
     const trimmed = input.query.trim();
     if (trimmed.length < MIN_QUERY_LENGTH) {
-      throw new AppError(400, 'VALIDATION_ERROR', `Query must be at least ${String(MIN_QUERY_LENGTH)} characters`);
+      throw new AppError(
+        400,
+        'VALIDATION_ERROR',
+        `Query must be at least ${String(MIN_QUERY_LENGTH)} characters`,
+      );
     }
 
     const limit = Math.min(input.limit ?? DEFAULT_LIMIT, MAX_LIMIT);
@@ -196,16 +212,16 @@ export class SearchService {
     const highlight = input.highlight !== false;
     const enriched = highlight
       ? result.results.map((r) => {
-        const s = generateSnippet(r.content, trimmed);
-        return { ...r, ...s };
-      })
+          const s = generateSnippet(r.content, trimmed);
+          return { ...r, ...s };
+        })
       : result.results.map((r) => ({
-        ...r,
-        snippet: r.content.slice(0, 160),
-        snippetStartOffset: 0,
-        snippetEndOffset: Math.min(r.content.length, 160),
-        hasHighlight: false,
-      }));
+          ...r,
+          snippet: r.content.slice(0, 160),
+          snippetStartOffset: 0,
+          snippetEndOffset: Math.min(r.content.length, 160),
+          hasHighlight: false,
+        }));
 
     return { results: enriched };
   }
