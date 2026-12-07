@@ -38,8 +38,13 @@ describe('SearchRepository (full-text)', () => {
     );
 
     expect(result.results.length).toBeGreaterThan(0);
-    expect(result.results[0]?.document.id).toBe(documentId);
-    expect(result.results[0]?.rank).toBeGreaterThan(0);
+    // Au moins un résultat parmi les 10 doit provenir du document seed attendu.
+    // (Le seed enrichi contient plusieurs documents avec "recherche", donc on ne
+    // présume plus que ce doc est #1.)
+    const fromExpectedDoc = result.results.some((r) => r.document.id === documentId);
+    expect(fromExpectedDoc).toBe(true);
+    // Tous les rangs doivent être positifs
+    expect(result.results.every((r) => r.rank > 0)).toBe(true);
   });
 
   it('is case-insensitive and stemmed (recherche → recherches)', async () => {

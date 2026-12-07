@@ -1,5 +1,6 @@
 import argon2 from 'argon2';
 import { PrismaClient } from '@prisma/client';
+import type { Prisma } from '@prisma/client';
 
 const migrateUrl = process.env.DATABASE_URL_MIGRATE;
 if (!migrateUrl) {
@@ -258,7 +259,150 @@ async function main(): Promise<void> {
       }
     }
 
-    console.log('Seed completed: Acme Corp + Beta Corp ready (with indexed demo document).');
+    // ─── Documents de démo enrichis (recherche) ───
+    const demoDocs: {
+      docId: string;
+      versionId: string;
+      name: string;
+      filename: string;
+      mimeType: string;
+      metadata: Prisma.InputJsonValue;
+      chunks: string[];
+      tagNames: string[];
+    }[] = [
+      {
+        docId: 'seed-doc-guide-utilisateur',
+        versionId: 'seed-ver-guide-utilisateur',
+        name: 'Guide utilisateur.txt',
+        filename: 'guide-utilisateur.txt',
+        mimeType: 'text/plain',
+        metadata: { author: 'Alice', category: 'guide', year: 2026 },
+        chunks: [
+          'Bienvenue dans AI Document Manager. Cette plateforme permet de centraliser vos documents, gérer les versions et collaborer avec votre équipe. La recherche sémantique vous permet de trouver un document par son sens, pas seulement par mots-clés.',
+          'Pour uploader un document, cliquez sur le bouton Nouveau document, sélectionnez un fichier PDF, DOCX, XLSX ou TXT, puis attendez la fin du traitement automatique. Le pipeline IA extrait le texte, le découpe en chunks et génère les embeddings vectoriels.',
+          'La recherche hybride combine la recherche full-text (mots-clés exacts) et la recherche vectorielle (similarité sémantique). Les résultats affichent un extrait pertinent avec les mots-clés surlignés. Vous pouvez filtrer par dossier, tag ou document.',
+        ],
+        tagNames: ['guide', 'documentation'],
+      },
+      {
+        docId: 'seed-doc-contrat-client',
+        versionId: 'seed-ver-contrat-client',
+        name: 'Contrat Client 2025.txt',
+        filename: 'contrat-client-2025.txt',
+        mimeType: 'text/plain',
+        metadata: { author: 'Alice', category: 'contract', year: 2025, client: 'Acme Industries' },
+        chunks: [
+          'Le présent contrat est conclu entre Acme Corp (le Prestataire) et Acme Industries (le Client), pour une durée de vingt-quatre mois à compter de la date de signature. Les parties s engagent à respecter les obligations suivantes.',
+          'Le Prestataire fournira les services de gestion documentaire décrits en annexe. Le Client s engage à payer les sommes convenues selon les modalités définies à l article 4. Toute résiliation anticipée nécessite un préavis de trois mois.',
+        ],
+        tagNames: ['contrat', 'client', 'juridique'],
+      },
+      {
+        docId: 'seed-doc-rapport-annuel',
+        versionId: 'seed-ver-rapport-annuel',
+        name: 'Rapport Annuel 2025.txt',
+        filename: 'rapport-annuel-2025.txt',
+        mimeType: 'text/plain',
+        metadata: { author: 'Bob', category: 'report', year: 2025 },
+        chunks: [
+          'Rapport annuel 2025 : cette année a été marquée par une croissance de 35 pour cent du chiffre d affaires. Les investissements en recherche et développement ont permis de lancer trois nouveaux produits.',
+          'Perspectives 2026 : l entreprise prévoit de doubler ses effectifs et d ouvrir deux nouveaux bureaux. L objectif est d atteindre un chiffre d affaires de 50 millions d euros tout en maintenant la satisfaction client au-dessus de 90 pour cent.',
+        ],
+        tagNames: ['rapport', 'finance'],
+      },
+    ];
+
+    for (const demo of demoDocs) {
+      const existing = await tx.document.findUnique({ where: { id: demo.docId } });
+      if (existing) continue;
+
+      // 1. Document d'abord (sans currentVersionId)
+      await tx.document.create({
+        data: {
+          id: demo.docId,
+          name: demo.name,
+          folderId: 'seed-folder-contracts',
+          organizationId: acme.id,
+          uploadedById: alice.id,
+          currentVersionId: null,
+          metadata: demo.metadata,
+        },
+      });
+
+      // 2. Version
+      await tx.documentVersion.create({
+        data: {
+          id: demo.versionId,
+          documentId: demo.docId,
+          organizationId: acme.id,
+          versionNumber: 1,
+          storageKey: `org/${acme.id}/doc/${demo.docId}/v/${demo.versionId}`,
+          originalFilename: demo.filename,
+          mimeType: demo.mimeType,
+          sizeBytes: demo.chunks.join(' ').length,
+          checksumSha256: '',
+          status: 'READY',
+          uploadedById: alice.id,
+        },
+      });
+
+      // 3. Lier currentVersionId
+      await tx.document.update({
+        where: { id: demo.docId },
+        data: { currentVersionId: demo.versionId },
+      });
+
+      // 4. Tags (upsert + liaison)
+      for (const tagName of demo.tagNames) {
+        const tag = await tx.tag.upsert({
+          where: { organizationId_name: { organizationId: acme.id, name: tagName } },
+          update: {},
+          create: { organizationId: acme.id, name: tagName },
+        });
+        await tx.documentTag.create({
+          data: { documentId: demo.docId, tagId: tag.id },
+        });
+      }
+
+      // 5. Chunks avec embeddings déterministes
+      for (let i = 0; i < demo.chunks.length; i++) {
+        const content = demo.chunks[i];
+        if (!content) continue;
+        // Vecteur déterministe normé L2 (768 dims)
+        const raw = Array.from(
+          { length: 768 },
+          (_, k) => Math.sin(i * 100 + k + demo.docId.length) / 30,
+        );
+        const norm = Math.sqrt(raw.reduce((s, v) => s + v * v, 0));
+        const vector = raw.map((v) => v / (norm || 1));
+        const vectorLiteral = `[${vector.join(',')}]`;
+
+        await tx.$executeRaw`
+          INSERT INTO "DocumentChunk" (
+            "id", "documentId", "organizationId", "documentVersionId",
+            "chunkIndex", "content", "embedding", "embeddingModel",
+            "pageNumber", "startOffset", "endOffset"
+          ) VALUES (
+            ${`${demo.docId}-chunk-${String(i)}`},
+            ${demo.docId},
+            ${acme.id},
+            ${demo.versionId},
+            ${i},
+            ${content},
+            ${vectorLiteral}::vector,
+            ${'nomic-embed-text'},
+            ${null},
+            ${i * 200},
+            ${i * 200 + content.length}
+          )
+          ON CONFLICT ("id") DO NOTHING
+        `;
+      }
+    }
+
+    console.log(
+      `Seed completed: Acme Corp + Beta Corp ready (${String(demoDocs.length + 1)} indexed demo documents).`,
+    );
   });
 }
 
