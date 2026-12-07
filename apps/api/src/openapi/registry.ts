@@ -515,3 +515,69 @@ registry.registerPath({
     403: { description: 'Forbidden (ADMIN only)' },
   },
 });
+
+// ───────── Search ─────────
+const SearchResultSchema = z.object({
+  chunkId: z.string(),
+  chunkIndex: z.number(),
+  content: z.string(),
+  pageNumber: z.number().nullable(),
+  startOffset: z.number(),
+  endOffset: z.number(),
+  rank: z.number().optional(),
+  similarity: z.number().optional(),
+  ftRank: z.number().nullable().optional(),
+  vecRank: z.number().nullable().optional(),
+  ftScore: z.number().optional(),
+  vecScore: z.number().optional(),
+  rrfScore: z.number().optional(),
+  document: z.object({
+    id: z.string(),
+    name: z.string(),
+    folderId: z.string().nullable(),
+  }),
+  version: z.object({
+    id: z.string(),
+    versionNumber: z.number(),
+    mimeType: z.string(),
+    originalFilename: z.string(),
+  }),
+});
+
+registry.register('SearchResult', SearchResultSchema);
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/search',
+  tags: ['Search'],
+  security: [{ bearerAuth: [] }],
+  request: {
+    query: z.object({
+      q: z.string().min(2),
+      mode: z.enum(['fulltext', 'vector', 'hybrid']).optional(),
+      limit: z.string().optional(),
+      cursor: z.string().optional(),
+      folderId: z.string().optional(),
+      tag: z.string().optional(),
+      documentId: z.string().uuid().optional(),
+      minSimilarity: z.string().optional(),
+    }),
+  },
+  responses: {
+    200: {
+      description: 'Search results',
+      content: {
+        'application/json': {
+          schema: z.object({
+            mode: z.enum(['fulltext', 'vector', 'hybrid']),
+            results: z.array(SearchResultSchema),
+            nextCursor: z.string().nullable().optional(),
+          }),
+        },
+      },
+    },
+    400: { description: 'Invalid query parameters' },
+    401: { description: 'Unauthenticated' },
+    403: { description: 'Forbidden' },
+  },
+});
