@@ -13,20 +13,30 @@ const DEFAULT_LIMIT = 20;
 
 export interface FullTextSearchInput {
   query: string;
-  limit?: number;
-  cursor?: string;
-  folderId?: string | null;
-  tagName?: string;
-  documentId?: string;
+  limit?: number | undefined;
+  cursor?: string | undefined;
+  folderId?: string | null | undefined;
+  tagName?: string | undefined;
+  documentId?: string | undefined;
 }
 
 export interface VectorSearchInput {
   query: string;
-  limit?: number;
-  folderId?: string | null;
-  tagName?: string;
-  documentId?: string;
-  minSimilarity?: number;
+  limit?: number | undefined;
+  folderId?: string | null | undefined;
+  tagName?: string | undefined;
+  documentId?: string | undefined;
+  minSimilarity?: number | undefined;
+}
+
+export interface HybridSearchInput {
+  query: string;
+  limit?: number | undefined;
+  folderId?: string | null | undefined;
+  tagName?: string | undefined;
+  documentId?: string | undefined;
+  minSimilarity?: number | undefined;
+  rrfK?: number | undefined;
 }
 
 interface CursorPayload {
@@ -58,18 +68,8 @@ function decodeCursor(cursor: string): CursorPayload {
   }
 }
 
-export interface HybridSearchInput {
-  query: string;
-  limit?: number;
-  folderId?: string | null;
-  tagName?: string;
-  documentId?: string;
-  minSimilarity?: number;
-  rrfK?: number;
-}
-
 export class SearchService {
-  constructor(private readonly embeddingProvider: EmbeddingProvider) {}
+  constructor(private readonly embeddingProvider: EmbeddingProvider) { }
 
   async searchFullText(
     tx: TenantTx,

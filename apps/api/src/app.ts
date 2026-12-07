@@ -12,6 +12,7 @@ import { AppError } from './errors/AppError.js';
 import { z } from 'zod';
 import type { PrismaClient } from './infra/prisma.js';
 import type { Redis } from './infra/redis.js';
+import { createEmbeddingProvider } from './infra/embedding.js';
 import { createStorageProvider } from './infra/storage/index.js';
 import type { ProcessVersionJobData } from './queues/document-processing.js';
 import type { Queue } from 'bullmq';
@@ -24,6 +25,8 @@ import { documentsRouter } from './routes/documents.js';
 import { tagsRouter } from './routes/tags.js';
 import { docsRouter } from './routes/docs.js';
 import { auditLogsRouter } from './routes/audit-logs.js';
+import { searchRouter } from './routes/search.js';
+
 
 // Controllers & Services
 import { AuthController } from './controllers/auth.controller.js';
@@ -42,6 +45,8 @@ import { DocumentVersionController } from './controllers/document-version.contro
 import { TagService } from './services/tag.service.js';
 import { TagController } from './controllers/tag.controller.js';
 import { createDocumentProcessingQueue } from './queues/document-processing.js';
+import { SearchController } from './controllers/search.controller.js';
+import { SearchService } from './services/search.service.js';
 
 // Repositories
 import { documentRepository } from './repositories/document.repository.js';
@@ -73,14 +78,14 @@ export function createApp(deps: AppDependencies): Express {
         deps.env.NODE_ENV === 'production'
           ? true
           : {
-              directives: {
-                defaultSrc: ["'self'"],
-                scriptSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
-                styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
-                imgSrc: ["'self'", 'data:', 'https://unpkg.com'],
-                connectSrc: ["'self'", 'https://unpkg.com'],
-              },
+            directives: {
+              defaultSrc: ["'self'"],
+              scriptSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
+              styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
+              imgSrc: ["'self'", 'data:', 'https://unpkg.com'],
+              connectSrc: ["'self'", 'https://unpkg.com'],
             },
+          },
     }),
   );
   app.use(cors({ origin: deps.env.CORS_ORIGINS, credentials: true }));
@@ -97,9 +102,9 @@ export function createApp(deps: AppDependencies): Express {
   const processingQueue: Queue<ProcessVersionJobData> =
     deps.env.NODE_ENV === 'test'
       ? ({
-          add: () => Promise.resolve({} as unknown),
-          close: () => Promise.resolve(),
-        } as unknown as Queue<ProcessVersionJobData>)
+        add: () => Promise.resolve({} as unknown),
+        close: () => Promise.resolve(),
+      } as unknown as Queue<ProcessVersionJobData>)
       : createDocumentProcessingQueue(deps.redis);
   const auditController = new AuditController(auditQueryService);
   const folderController = new FolderController(new FolderService(auditService));
@@ -123,6 +128,10 @@ export function createApp(deps: AppDependencies): Express {
   );
   const tagController = new TagController(new TagService(auditService));
 
+  const embeddingProvider = createEmbeddingProvider(deps.env);
+  const searchService = new SearchService(embeddingProvider);
+  const searchController = new SearchController(searchService);
+
   // 4. Routes publiques (Health & Docs)
   app.use(healthRouter(deps.prisma, deps.redis));
   app.use('/api/v1/docs', docsRouter(deps.env)); // ATTENTION : si ton docsRouter gère déjà /docs, adapte le path
@@ -140,6 +149,7 @@ export function createApp(deps: AppDependencies): Express {
   );
   app.use('/api/v1/tags', tagsRouter(tagController, deps.env, deps.prisma));
   app.use('/api/v1/audit-logs', auditLogsRouter(auditController, deps.env, deps.prisma));
+  app.use('/api/v1/search', searchRouter(searchController, deps.env, deps.prisma));
 
   // 6. Route de test pour validation (existant)
   app.post(
