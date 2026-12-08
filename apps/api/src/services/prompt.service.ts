@@ -8,7 +8,9 @@ Aucun document pertinent n'a été trouvé pour cette question. Tu peux répondr
   }
 
   const sourceCount = ragContext.chunks.length;
-  const citationExamples = Array.from({ length: sourceCount }, (_, i) => `[${String(i + 1)}]`).join(', ');
+  const citationExamples = Array.from({ length: sourceCount }, (_, i) => `[${String(i + 1)}]`).join(
+    ', ',
+  );
 
   return `Tu es un assistant documentaire utile et concis. Tu réponds en français.
 

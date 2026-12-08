@@ -54,7 +54,6 @@ import { createLLMProvider } from './infra/llm.js';
 import { RagService } from './services/rag.service.js';
 import { ChatHistoryService } from './services/chat-history.service.js';
 
-
 // Repositories
 import { documentRepository } from './repositories/document.repository.js';
 import { documentVersionRepository } from './repositories/document-version.repository.js';
@@ -85,14 +84,14 @@ export function createApp(deps: AppDependencies): Express {
         deps.env.NODE_ENV === 'production'
           ? true
           : {
-            directives: {
-              defaultSrc: ["'self'"],
-              scriptSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
-              styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
-              imgSrc: ["'self'", 'data:', 'https://unpkg.com'],
-              connectSrc: ["'self'", 'https://unpkg.com'],
+              directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
+                styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
+                imgSrc: ["'self'", 'data:', 'https://unpkg.com'],
+                connectSrc: ["'self'", 'https://unpkg.com'],
+              },
             },
-          },
     }),
   );
   app.use(cors({ origin: deps.env.CORS_ORIGINS, credentials: true }));
@@ -109,9 +108,9 @@ export function createApp(deps: AppDependencies): Express {
   const processingQueue: Queue<ProcessVersionJobData> =
     deps.env.NODE_ENV === 'test'
       ? ({
-        add: () => Promise.resolve({} as unknown),
-        close: () => Promise.resolve(),
-      } as unknown as Queue<ProcessVersionJobData>)
+          add: () => Promise.resolve({} as unknown),
+          close: () => Promise.resolve(),
+        } as unknown as Queue<ProcessVersionJobData>)
       : createDocumentProcessingQueue(deps.redis);
   const auditController = new AuditController(auditQueryService);
   const folderController = new FolderController(new FolderService(auditService));

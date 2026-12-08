@@ -588,24 +588,30 @@ registry.registerPath({
 });
 
 // ───────── Chat ─────────
-registry.register('ChatRequest', z.object({
-  message: z.string().min(1).max(4000),
-  conversationId: z.string().uuid().optional(),
-  useRag: z.boolean().optional(),
-  folderId: z.string().uuid().nullable().optional(),
-}));
+registry.register(
+  'ChatRequest',
+  z.object({
+    message: z.string().min(1).max(4000),
+    conversationId: z.string().uuid().optional(),
+    useRag: z.boolean().optional(),
+    folderId: z.string().uuid().nullable().optional(),
+  }),
+);
 
-registry.register('Citation', z.object({
-  index: z.number(),
-  chunkId: z.string(),
-  documentId: z.string(),
-  documentName: z.string(),
-  versionId: z.string(),
-  versionNumber: z.number(),
-  pageNumber: z.number().nullable(),
-  snippet: z.string(),
-  score: z.number(),
-}));
+registry.register(
+  'Citation',
+  z.object({
+    index: z.number(),
+    chunkId: z.string(),
+    documentId: z.string(),
+    documentName: z.string(),
+    versionId: z.string(),
+    versionNumber: z.number(),
+    pageNumber: z.number().nullable(),
+    snippet: z.string(),
+    score: z.number(),
+  }),
+);
 
 registry.registerPath({
   method: 'post',
@@ -619,7 +625,9 @@ Events:
 - event: done, data: { conversationId, messageId, citations: Citation[] }
 - event: error, data: { code, message }`,
   request: {
-    body: { content: { 'application/json': { schema: { $ref: '#/components/schemas/ChatRequest' } } } },
+    body: {
+      content: { 'application/json': { schema: { $ref: '#/components/schemas/ChatRequest' } } },
+    },
   },
   responses: {
     200: { description: 'Server-Sent Events stream' },

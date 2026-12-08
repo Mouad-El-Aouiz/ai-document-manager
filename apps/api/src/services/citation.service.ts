@@ -19,10 +19,7 @@ const CITATION_REGEX = /\[(\d+)\]/g;
  * filtre les indices invalides (hallucinations type [99]) et déduplique.
  * Retourne un tableau trié par index croissant.
  */
-export function parseCitations(
-  answer: string,
-  chunks: RetrievedChunk[],
-): Citation[] {
+export function parseCitations(answer: string, chunks: RetrievedChunk[]): Citation[] {
   const seen = new Set<number>();
   let match: RegExpExecArray | null;
 

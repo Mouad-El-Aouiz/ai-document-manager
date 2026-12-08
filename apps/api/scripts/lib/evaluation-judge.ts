@@ -40,10 +40,7 @@ export interface JudgeInput {
   citationCount: number;
 }
 
-export async function judgeAnswer(
-  llm: LLMProvider,
-  input: JudgeInput,
-): Promise<JudgeResult> {
+export async function judgeAnswer(llm: LLMProvider, input: JudgeInput): Promise<JudgeResult> {
   const userPrompt = `Question : ${input.question}
 
 Contexte fourni à l'assistant (${String(input.citationCount)} sources) :

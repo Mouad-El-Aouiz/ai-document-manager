@@ -16,11 +16,11 @@ export type ChatStreamEvent =
   | { type: 'meta'; conversationId: string; assistantMessageId: string }
   | { type: 'token'; token: string }
   | {
-    type: 'done';
-    conversationId: string;
-    messageId: string;
-    citations: Citation[];
-  };
+      type: 'done';
+      conversationId: string;
+      messageId: string;
+      citations: Citation[];
+    };
 
 export interface ResolveConversationParams {
   conversationId?: string | undefined;
@@ -44,7 +44,7 @@ export class ChatService {
     private readonly llm: LLMProvider,
     private readonly ragService: RagService,
     private readonly historyService: ChatHistoryService,
-  ) { }
+  ) {}
 
   async resolveOrCreateConversation(params: ResolveConversationParams): Promise<Conversation> {
     if (params.conversationId !== undefined) {
@@ -89,24 +89,16 @@ export class ChatService {
     let ragContext = null;
     if (useRag) {
       ragContext = await withTenant((tx) =>
-        this.ragService.retrieve(
-          tx,
-          message,
-          folderId !== undefined ? { folderId } : {},
-        ),
+        this.ragService.retrieve(tx, message, folderId !== undefined ? { folderId } : {}),
       );
     }
 
     // 3. Charger les N derniers messages
-    const history = await withTenant((tx) =>
-      this.historyService.loadHistory(tx, conversation),
-    );
+    const history = await withTenant((tx) => this.historyService.loadHistory(tx, conversation));
 
     // 4. Construire les messages LLM
     const systemPrompt = buildSystemPrompt(ragContext);
-    const llmMessages: LLMMessage[] = [
-      { role: 'system', content: systemPrompt },
-    ];
+    const llmMessages: LLMMessage[] = [{ role: 'system', content: systemPrompt }];
 
     if (history.systemSummary !== null && history.systemSummary.length > 0) {
       llmMessages.push({
@@ -211,9 +203,7 @@ export class ChatService {
     userId: string,
     withTenant: <T>(fn: (tx: TenantTx) => Promise<T>) => Promise<T>,
   ): Promise<void> {
-    const deleted = await withTenant((tx) =>
-      conversationRepository.softDelete(tx, id, userId),
-    );
+    const deleted = await withTenant((tx) => conversationRepository.softDelete(tx, id, userId));
     if (!deleted) {
       throw new AppError(404, 'NOT_FOUND', 'Conversation not found');
     }

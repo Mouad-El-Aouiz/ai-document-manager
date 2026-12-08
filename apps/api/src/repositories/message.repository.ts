@@ -26,6 +26,5 @@ export const messageRepository: MessageRepository = {
       orderBy: { createdAt: 'asc' },
     }),
 
-  countByConversation: (tx, conversationId) =>
-    tx.message.count({ where: { conversationId } }),
+  countByConversation: (tx, conversationId) => tx.message.count({ where: { conversationId } }),
 };

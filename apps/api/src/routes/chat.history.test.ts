@@ -91,7 +91,9 @@ describe('Chat history (sliding window + summary)', () => {
 
   it('does not create a summary for short conversations (≤ 10 messages)', async () => {
     const events = await chat('Court test');
-    const conversationId = (events.find((e) => e.event === 'done')?.data as { conversationId: string }).conversationId;
+    const conversationId = (
+      events.find((e) => e.event === 'done')?.data as { conversationId: string }
+    ).conversationId;
 
     const conv = await adminPrisma.conversation.findUniqueOrThrow({
       where: { id: conversationId },
@@ -102,7 +104,9 @@ describe('Chat history (sliding window + summary)', () => {
   it('creates a summary when conversation exceeds 10 messages', async () => {
     // Créer une conversation avec 5 échanges (10 messages)
     const first = await chat('Message 1');
-    const conversationId = (first.find((e) => e.event === 'done')?.data as { conversationId: string }).conversationId;
+    const conversationId = (
+      first.find((e) => e.event === 'done')?.data as { conversationId: string }
+    ).conversationId;
 
     for (let i = 2; i <= 5; i++) {
       await chat(`Message ${String(i)}`, conversationId);
@@ -127,7 +131,9 @@ describe('Chat history (sliding window + summary)', () => {
   it('resumes a conversation using the sliding window (old messages summarized)', async () => {
     // Créer 15 messages (8 échanges)
     const first = await chat('Question initiale sur les contrats');
-    const conversationId = (first.find((e) => e.event === 'done')?.data as { conversationId: string }).conversationId;
+    const conversationId = (
+      first.find((e) => e.event === 'done')?.data as { conversationId: string }
+    ).conversationId;
 
     for (let i = 2; i <= 8; i++) {
       await chat(`Question ${String(i)}`, conversationId);
@@ -158,7 +164,9 @@ describe('Chat history (sliding window + summary)', () => {
   it('degrades gracefully if summary generation fails', async () => {
     // Créer une conversation longue
     const first = await chat('Start');
-    const conversationId = (first.find((e) => e.event === 'done')?.data as { conversationId: string }).conversationId;
+    const conversationId = (
+      first.find((e) => e.event === 'done')?.data as { conversationId: string }
+    ).conversationId;
 
     for (let i = 2; i <= 6; i++) {
       await chat(`Msg ${String(i)}`, conversationId);

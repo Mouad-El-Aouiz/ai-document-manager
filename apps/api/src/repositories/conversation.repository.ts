@@ -17,7 +17,6 @@ export interface ConversationRepository {
   softDelete(tx: TenantTx, id: string, userId: string): Promise<boolean>;
   updateTitle(tx: TenantTx, id: string, title: string): Promise<Conversation>;
   updateSummary(tx: TenantTx, id: string, summary: string): Promise<Conversation>;
-
 }
 
 export const conversationRepository: ConversationRepository = {

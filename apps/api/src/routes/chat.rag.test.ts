@@ -139,7 +139,9 @@ describe('RAG chat (E2E)', () => {
       .send({ message: 'Que dis le rapport annuel ?' });
 
     const events = parseSSE(res.text);
-    const conversationId = (events.find((e) => e.event === 'done')?.data as { conversationId: string }).conversationId;
+    const conversationId = (
+      events.find((e) => e.event === 'done')?.data as { conversationId: string }
+    ).conversationId;
 
     const conv = await adminPrisma.conversation.findUniqueOrThrow({
       where: { id: conversationId },

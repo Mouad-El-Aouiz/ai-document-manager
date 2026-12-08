@@ -53,7 +53,8 @@ export class RagService {
     for (let i = 0; i < searchResult.results.length; i++) {
       const r = searchResult.results[i] as HybridChunkResult;
       const marker = `[${String(i + 1)}]`;
-      const entry = `${marker} Document: "${r.document.name}"` +
+      const entry =
+        `${marker} Document: "${r.document.name}"` +
         (r.pageNumber !== null ? ` (page ${String(r.pageNumber)})` : '') +
         `\n${r.content}`;
 

@@ -145,15 +145,18 @@ function formatMarkdownReport(
   lines.push('');
 
   const validJudges = results.filter((r) => r.judge !== null);
-  const avgRelevance = validJudges.length > 0
-    ? validJudges.reduce((s, r) => s + (r.judge?.relevance ?? 0), 0) / validJudges.length
-    : 0;
-  const avgFaithfulness = validJudges.length > 0
-    ? validJudges.reduce((s, r) => s + (r.judge?.faithfulness ?? 0), 0) / validJudges.length
-    : 0;
-  const avgCitation = validJudges.length > 0
-    ? validJudges.reduce((s, r) => s + (r.judge?.citation ?? 0), 0) / validJudges.length
-    : 0;
+  const avgRelevance =
+    validJudges.length > 0
+      ? validJudges.reduce((s, r) => s + (r.judge?.relevance ?? 0), 0) / validJudges.length
+      : 0;
+  const avgFaithfulness =
+    validJudges.length > 0
+      ? validJudges.reduce((s, r) => s + (r.judge?.faithfulness ?? 0), 0) / validJudges.length
+      : 0;
+  const avgCitation =
+    validJudges.length > 0
+      ? validJudges.reduce((s, r) => s + (r.judge?.citation ?? 0), 0) / validJudges.length
+      : 0;
   const globalScore = (avgRelevance + avgFaithfulness + avgCitation) / 3;
 
   lines.push(`## Scores globaux (moyenne sur ${String(validJudges.length)} questions)`);
@@ -171,15 +174,18 @@ function formatMarkdownReport(
   lines.push(`| ID | Catégorie | Pert. | Fid. | Cit. | Keywords | Durée |`);
   lines.push(`|---|---|---|---|---|---|---|`);
   for (const r of results) {
-    const kw = r.expectedKeywordCount > 0
-      ? `${String(r.keywordHits)}/${String(r.expectedKeywordCount)}`
-      : '—';
+    const kw =
+      r.expectedKeywordCount > 0
+        ? `${String(r.keywordHits)}/${String(r.expectedKeywordCount)}`
+        : '—';
     if (r.judge) {
       lines.push(
         `| ${r.id} | ${r.category} | ${String(r.judge.relevance)} | ${String(r.judge.faithfulness)} | ${String(r.judge.citation)} | ${kw} | ${(r.durationMs / 1000).toFixed(1)}s |`,
       );
     } else {
-      lines.push(`| ${r.id} | ${r.category} | ERR | ERR | ERR | ${kw} | ${(r.durationMs / 1000).toFixed(1)}s |`);
+      lines.push(
+        `| ${r.id} | ${r.category} | ERR | ERR | ERR | ${kw} | ${(r.durationMs / 1000).toFixed(1)}s |`,
+      );
     }
   }
   lines.push('');
@@ -218,18 +224,18 @@ async function main(): Promise<void> {
   const llm: LLMProvider = args.mock
     ? new FakeLLMProvider()
     : new OllamaLLMProvider({
-      url: env.OLLAMA_URL,
-      modelName: env.OLLAMA_LLM_MODEL,
-      timeoutMs: 120_000,
-    });
+        url: env.OLLAMA_URL,
+        modelName: env.OLLAMA_LLM_MODEL,
+        timeoutMs: 120_000,
+      });
 
   const embedding: EmbeddingProvider = args.mock
     ? new FakeEmbeddingProvider(768)
     : new OllamaEmbeddingProvider({
-      url: env.OLLAMA_URL,
-      modelName: env.EMBEDDING_MODEL,
-      dimension: env.EMBEDDING_DIMENSION,
-    });
+        url: env.OLLAMA_URL,
+        modelName: env.EMBEDDING_MODEL,
+        dimension: env.EMBEDDING_DIMENSION,
+      });
 
   const searchService = new SearchService(embedding);
   const ragService = new RagService(searchService, env);
@@ -354,13 +360,22 @@ async function main(): Promise<void> {
   );
 
   const valid = results.filter((r) => r.judge !== null);
-  const avg = valid.length > 0
-    ? valid.reduce((s, r) => s + ((r.judge?.relevance ?? 0) + (r.judge?.faithfulness ?? 0) + (r.judge?.citation ?? 0)) / 3, 0) / valid.length
-    : 0;
+  const avg =
+    valid.length > 0
+      ? valid.reduce(
+          (s, r) =>
+            s +
+            ((r.judge?.relevance ?? 0) + (r.judge?.faithfulness ?? 0) + (r.judge?.citation ?? 0)) /
+              3,
+          0,
+        ) / valid.length
+      : 0;
 
   console.log('');
   console.log(`✅ Rapport écrit : ${reportBase}.{json,md}`);
-  console.log(`📊 Score global : ${avg.toFixed(2)}/10 sur ${String(valid.length)}/${String(results.length)} questions`);
+  console.log(
+    `📊 Score global : ${avg.toFixed(2)}/10 sur ${String(valid.length)}/${String(results.length)} questions`,
+  );
 
   await prisma.$disconnect();
 
