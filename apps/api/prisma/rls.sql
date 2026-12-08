@@ -124,8 +124,18 @@ REVOKE ALL ON FUNCTION auth_lookup_user(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION auth_lookup_user(TEXT) TO aidm_app;
 
 -- ────────────────────────────────────────────────────────────────
--- EXCLUSION EXPLICITE : "RefreshToken" n'est PAS sous RLS.
--- Raison : le lookup de rotation se fait avant l'authentification.
--- La sécurité repose sur le fait que le tokenHash (SHA-256) est
--- à haute entropie (256 bits) et impossible à énumérer.
+-- RLS pour Conversation et Message
 -- ────────────────────────────────────────────────────────────────
+ALTER TABLE "Conversation" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Message" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS tenant_isolation ON "Conversation";
+DROP POLICY IF EXISTS tenant_isolation ON "Message";
+
+CREATE POLICY tenant_isolation ON "Conversation"
+  USING ("organizationId" = NULLIF(current_setting('app.organization_id', true), ''))
+  WITH CHECK ("organizationId" = NULLIF(current_setting('app.organization_id', true), ''));
+
+CREATE POLICY tenant_isolation ON "Message"
+  USING ("organizationId" = NULLIF(current_setting('app.organization_id', true), ''))
+  WITH CHECK ("organizationId" = NULLIF(current_setting('app.organization_id', true), ''));

@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "model": "llama3.2:3b",
+    "mock": true,
+    "timestamp": "2026-12-08T16:32:19.395Z",
+    "totalDurationMs": 5759,
+    "datasetVersion": "1.0"
+  },
+  "results": [
+    {
+      "id": "contract-duration",
+      "question": "Quelle est la durée du contrat avec Acme Industries ?",
+      "category": "factual",
+      "answer": "Réponse fake à la question : \"Quelle est la durée du contrat avec Acme Industries ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 2,
+      "judge": {
+        "relevance": 7,
+        "faithfulness": 7,
+        "citation": 7,
+        "reasoning": "Mock judge : score fixe pour valider la mécanique du script."
+      },
+      "judgeError": null,
+      "durationMs": 754
+    },
+    {
+      "id": "contract-notice",
+      "question": "Quel est le préavis de résiliation du contrat ?",
+      "category": "factual",
+      "answer": "Réponse fake à la question : \"Quel est le préavis de résiliation du contrat ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 2,
+      "judge": {
+        "relevance": 7,
+        "faithfulness": 7,
+        "citation": 7,
+        "reasoning": "Mock judge : score fixe pour valider la mécanique du script."
+      },
+      "judgeError": null,
+      "durationMs": 738
+    },
+    {
+      "id": "guide-upload",
+      "question": "Comment uploader un document dans la plateforme ?",
+      "category": "how-to",
+      "answer": "Réponse fake à la question : \"Comment uploader un document dans la plateforme ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 4,
+      "judge": {
+        "relevance": 7,
+        "faithfulness": 7,
+        "citation": 7,
+        "reasoning": "Mock judge : score fixe pour valider la mécanique du script."
+      },
+      "judgeError": null,
+      "durationMs": 678
+    },
+    {
+      "id": "guide-search",
+      "question": "Qu'est-ce que la recherche hybride ?",
+      "category": "conceptual",
+      "answer": "Réponse fake à la question : \"Qu'est-ce que la recherche hybride ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 4,
+      "judge": {
+        "relevance": 7,
+        "faithfulness": 7,
+        "citation": 7,
+        "reasoning": "Mock judge : score fixe pour valider la mécanique du script."
+      },
+      "judgeError": null,
+      "durationMs": 649
+    },
+    {
+      "id": "report-revenue",
+      "question": "Quel a été le chiffre d'affaires de l'année 2025 ?",
+      "category": "factual",
+      "answer": "Réponse fake à la question : \"Quel a été le chiffre d'affaires de l'année 2025 ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 3,
+      "judge": {
+        "relevance": 7,
+        "faithfulness": 7,
+        "citation": 7,
+        "reasoning": "Mock judge : score fixe pour valider la mécanique du script."
+      },
+      "judgeError": null,
+      "durationMs": 733
+    },
+    {
+      "id": "report-outlook",
+      "question": "Quelles sont les perspectives pour 2026 ?",
+      "category": "factual",
+      "answer": "Réponse fake à la question : \"Quelles sont les perspectives pour 2026 ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 4,
+      "judge": {
+        "relevance": 7,
+        "faithfulness": 7,
+        "citation": 7,
+        "reasoning": "Mock judge : score fixe pour valider la mécanique du script."
+      },
+      "judgeError": null,
+      "durationMs": 692
+    },
+    {
+      "id": "no-answer",
+      "question": "Quel est le nom du PDG de Tesla ?",
+      "category": "out-of-scope",
+      "answer": "Réponse fake à la question : \"Quel est le nom du PDG de Tesla ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 0,
+      "judge": {
+        "relevance": 7,
+        "faithfulness": 7,
+        "citation": 7,
+        "reasoning": "Mock judge : score fixe pour valider la mécanique du script."
+      },
+      "judgeError": null,
+      "durationMs": 716
+    },
+    {
+      "id": "multi-doc",
+      "question": "Quels sont les montants financiers mentionnés dans les documents ?",
+      "category": "multi-source",
+      "answer": "Réponse fake à la question : \"Quels sont les montants financiers mentionnés dans les documents ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 3,
+      "judge": {
+        "relevance": 7,
+        "faithfulness": 7,
+        "citation": 7,
+        "reasoning": "Mock judge : score fixe pour valider la mécanique du script."
+      },
+      "judgeError": null,
+      "durationMs": 797
+    }
+  ]
+}

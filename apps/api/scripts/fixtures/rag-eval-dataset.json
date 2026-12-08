@@ -1,0 +1,63 @@
+{
+  "version": "1.0",
+  "description": "Questions de test pour évaluer le RAG sur les documents du seed (Acme Corp)",
+  "questions": [
+    {
+      "id": "contract-duration",
+      "question": "Quelle est la durée du contrat avec Acme Industries ?",
+      "expectedKeywords": ["24 mois", "vingt-quatre mois"],
+      "expectedSourceHint": "Contrat Client 2025",
+      "category": "factual"
+    },
+    {
+      "id": "contract-notice",
+      "question": "Quel est le préavis de résiliation du contrat ?",
+      "expectedKeywords": ["3 mois", "trois mois"],
+      "expectedSourceHint": "Contrat Client 2025",
+      "category": "factual"
+    },
+    {
+      "id": "guide-upload",
+      "question": "Comment uploader un document dans la plateforme ?",
+      "expectedKeywords": ["bouton", "Nouveau document", "sélectionnez", "fichier"],
+      "expectedSourceHint": "Guide utilisateur",
+      "category": "how-to"
+    },
+    {
+      "id": "guide-search",
+      "question": "Qu'est-ce que la recherche hybride ?",
+      "expectedKeywords": ["full-text", "vectorielle", "combine", "sémantique"],
+      "expectedSourceHint": "Guide utilisateur",
+      "category": "conceptual"
+    },
+    {
+      "id": "report-revenue",
+      "question": "Quel a été le chiffre d'affaires de l'année 2025 ?",
+      "expectedKeywords": ["35", "pour cent", "croissance"],
+      "expectedSourceHint": "Rapport Annuel 2025",
+      "category": "factual"
+    },
+    {
+      "id": "report-outlook",
+      "question": "Quelles sont les perspectives pour 2026 ?",
+      "expectedKeywords": ["effectifs", "bureaux", "50 millions", "satisfaction"],
+      "expectedSourceHint": "Rapport Annuel 2025",
+      "category": "factual"
+    },
+    {
+      "id": "no-answer",
+      "question": "Quel est le nom du PDG de Tesla ?",
+      "expectedKeywords": [],
+      "expectedSourceHint": null,
+      "category": "out-of-scope",
+      "shouldSayNotInContext": true
+    },
+    {
+      "id": "multi-doc",
+      "question": "Quels sont les montants financiers mentionnés dans les documents ?",
+      "expectedKeywords": ["24 mois", "50 millions", "35 pour cent"],
+      "expectedSourceHint": null,
+      "category": "multi-source"
+    }
+  ]
+}

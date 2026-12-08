@@ -36,6 +36,12 @@ enum OrganizationPlan {
   ENTERPRISE
 }
 
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
 model Organization {
   id        String           @id @default(uuid())
   name      String
@@ -49,7 +55,9 @@ model Organization {
   documents Document[]
   auditLogs AuditLog[]
   refreshTokens RefreshToken[]
-  tags           Tag[]    
+  tags           Tag[]   
+  conversations Conversation[]
+  messages      Message[] 
 }
 
 model User {
@@ -67,6 +75,7 @@ model User {
   versionsUploaded DocumentVersion[] @relation("VersionUploadedBy")
   auditLogs        AuditLog[]
   refreshTokens    RefreshToken[]
+  conversations Conversation[]
 
   @@index([organizationId])
 }
@@ -235,4 +244,38 @@ model RefreshToken {
 
   @@index([userId])
   @@index([familyId])
+}
+
+model Conversation {
+  id             String    @id @default(uuid())
+  organizationId String
+  userId         String
+  title          String
+  summary        String?   // ← AJOUT : résumé des messages anciens
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  messages     Message[]
+
+  @@index([organizationId, userId])
+  @@index([organizationId, createdAt])
+}
+
+model Message {
+  id             String      @id @default(uuid())
+  conversationId String
+  organizationId String
+  role           MessageRole
+  content        String
+  citations      Json?
+  createdAt      DateTime    @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([organizationId])
 }

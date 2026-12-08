@@ -22,6 +22,9 @@ const envSchema = z.object({
   CHUNK_SIZE_TOKENS: z.coerce.number().int().positive().default(512),
   CHUNK_OVERLAP_TOKENS: z.coerce.number().int().nonnegative().default(64),
   MAX_CHUNKS_PER_DOCUMENT: z.coerce.number().int().positive().default(5000),
+  // Chat / LLM (réservé pour usage futur dans le worker)
+  OLLAMA_LLM_MODEL: z.string().default('llama3.2:3b'),
+  OLLAMA_LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
 });
 
 export type Env = z.infer<typeof envSchema>;
