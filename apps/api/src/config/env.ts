@@ -54,6 +54,17 @@ const envSchema = z.object({
   CHUNK_SIZE_TOKENS: z.coerce.number().int().positive().default(512),
   CHUNK_OVERLAP_TOKENS: z.coerce.number().int().nonnegative().default(64),
   MAX_CHUNKS_PER_DOCUMENT: z.coerce.number().int().positive().default(5000),
+
+  // Chat / LLM
+  OLLAMA_LLM_MODEL: z.string().default('llama3.2:3b'),
+  OLLAMA_LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
+
+  // RAG
+  RAG_TOP_K: z.coerce.number().int().positive().default(8),
+  RAG_MAX_CONTEXT_TOKENS: z.coerce.number().int().positive().default(4000),
+
+  // Chat / Historique
+  CHAT_RECENT_WINDOW: z.coerce.number().int().positive().default(10),
 });
 
 export type Env = z.infer<typeof envSchema>;

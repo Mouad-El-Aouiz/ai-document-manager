@@ -16,7 +16,9 @@
     "db:seed": "dotenv -e ../../.env -- tsx prisma/seed.ts",
     "db:studio": "dotenv -e ../../.env -- prisma studio",
     "db:rls": "dotenv -e ../../.env -- tsx scripts/apply-rls.ts",
-    "storage:setup": "dotenv -e ../../.env -- tsx scripts/setup-bucket.ts"
+    "storage:setup": "dotenv -e ../../.env -- tsx scripts/setup-bucket.ts",
+    "eval:rag": "dotenv -e ../../.env -- tsx scripts/evaluate-rag.ts",
+    "eval:rag:mock": "dotenv -e ../../.env -- tsx scripts/evaluate-rag.ts --mock"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^7.3.0",

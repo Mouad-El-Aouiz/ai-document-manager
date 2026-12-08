@@ -46,6 +46,14 @@ import { TagController } from './controllers/tag.controller.js';
 import { createDocumentProcessingQueue } from './queues/document-processing.js';
 import { SearchController } from './controllers/search.controller.js';
 import { SearchService } from './services/search.service.js';
+import { ChatService } from './services/chat.service.js';
+import { ChatController } from './controllers/chat.controller.js';
+import { ConversationController } from './controllers/conversation.controller.js';
+import { chatRouter } from './routes/chat.js';
+import { createLLMProvider } from './infra/llm.js';
+import { RagService } from './services/rag.service.js';
+import { ChatHistoryService } from './services/chat-history.service.js';
+
 
 // Repositories
 import { documentRepository } from './repositories/document.repository.js';
@@ -77,14 +85,14 @@ export function createApp(deps: AppDependencies): Express {
         deps.env.NODE_ENV === 'production'
           ? true
           : {
-              directives: {
-                defaultSrc: ["'self'"],
-                scriptSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
-                styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
-                imgSrc: ["'self'", 'data:', 'https://unpkg.com'],
-                connectSrc: ["'self'", 'https://unpkg.com'],
-              },
+            directives: {
+              defaultSrc: ["'self'"],
+              scriptSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
+              styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
+              imgSrc: ["'self'", 'data:', 'https://unpkg.com'],
+              connectSrc: ["'self'", 'https://unpkg.com'],
             },
+          },
     }),
   );
   app.use(cors({ origin: deps.env.CORS_ORIGINS, credentials: true }));
@@ -101,9 +109,9 @@ export function createApp(deps: AppDependencies): Express {
   const processingQueue: Queue<ProcessVersionJobData> =
     deps.env.NODE_ENV === 'test'
       ? ({
-          add: () => Promise.resolve({} as unknown),
-          close: () => Promise.resolve(),
-        } as unknown as Queue<ProcessVersionJobData>)
+        add: () => Promise.resolve({} as unknown),
+        close: () => Promise.resolve(),
+      } as unknown as Queue<ProcessVersionJobData>)
       : createDocumentProcessingQueue(deps.redis);
   const auditController = new AuditController(auditQueryService);
   const folderController = new FolderController(new FolderService(auditService));
@@ -127,9 +135,20 @@ export function createApp(deps: AppDependencies): Express {
   );
   const tagController = new TagController(new TagService(auditService));
 
+  // Services partagés
   const embeddingProvider = createEmbeddingProvider(deps.env);
   const searchService = new SearchService(embeddingProvider);
   const searchController = new SearchController(searchService);
+
+  // Chat
+  const ragService = new RagService(searchService, deps.env);
+  const llmProvider = createLLMProvider(deps.env);
+  const historyService = new ChatHistoryService(llmProvider, deps.logger, deps.env);
+
+  const chatService = new ChatService(llmProvider, ragService, historyService);
+
+  const chatController = new ChatController(chatService);
+  const conversationController = new ConversationController(chatService);
 
   // 4. Routes publiques (Health & Docs)
   app.use(healthRouter(deps.prisma, deps.redis));
@@ -149,6 +168,7 @@ export function createApp(deps: AppDependencies): Express {
   app.use('/api/v1/tags', tagsRouter(tagController, deps.env, deps.prisma));
   app.use('/api/v1/audit-logs', auditLogsRouter(auditController, deps.env, deps.prisma));
   app.use('/api/v1/search', searchRouter(searchController, deps.env, deps.prisma));
+  app.use('/api/v1', chatRouter(chatController, conversationController, deps.env, deps.prisma));
 
   // 6. Route de test pour validation (existant)
   app.post(

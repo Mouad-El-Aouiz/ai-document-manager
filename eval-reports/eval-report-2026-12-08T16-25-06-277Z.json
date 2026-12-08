@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "model": "llama3.2:3b",
+    "mock": true,
+    "timestamp": "2026-12-08T16:25:06.277Z",
+    "totalDurationMs": 83339,
+    "datasetVersion": "1.0"
+  },
+  "results": [
+    {
+      "id": "contract-duration",
+      "question": "Quelle est la durée du contrat avec Acme Industries ?",
+      "category": "factual",
+      "answer": "Réponse fake à la question : \"Quelle est la durée du contrat avec Acme Industries ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 2,
+      "judge": null,
+      "judgeError": "Judge returned no JSON. Raw: Réponse fake à la question : \"Question : Quelle est la durée du contrat avec Acme Industries ?\n\nContexte fourni à l'assistant (1 sources) :\n<context>\n[1] Document: \"Guide utilisateur.txt\"\nBienvenue dans AI Document Manager. Cette plateforme permet de centraliser vos documents, gérer les versions et collaborer avec votre équipe. La recherche sémantique vous permet de trouver un document par son sens, pas seulement par mots-clés.\n\n[2] Document: \"Guide utilisateur.txt\"\nPour uploader un document, cl",
+      "durationMs": 613
+    },
+    {
+      "id": "contract-notice",
+      "question": "Quel est le préavis de résiliation du contrat ?",
+      "category": "factual",
+      "answer": "Réponse fake à la question : \"Quel est le préavis de résiliation du contrat ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 2,
+      "judge": null,
+      "judgeError": "Judge returned no JSON. Raw: Réponse fake à la question : \"Question : Quel est le préavis de résiliation du contrat ?\n\nContexte fourni à l'assistant (1 sources) :\n<context>\n[1] Document: \"Guide utilisateur.txt\"\nPour uploader un document, cliquez sur le bouton Nouveau document, sélectionnez un fichier PDF, DOCX, XLSX ou TXT, puis attendez la fin du traitement automatique. Le pipeline IA extrait le texte, le découpe en chunks et génère les embeddings vectoriels.\n\n[2] Document: \"Guide utilisateur.txt\"\nBienvenue dans AI Documen",
+      "durationMs": 705
+    },
+    {
+      "id": "guide-upload",
+      "question": "Comment uploader un document dans la plateforme ?",
+      "category": "how-to",
+      "answer": "Réponse fake à la question : \"Comment uploader un document dans la plateforme ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 4,
+      "judge": null,
+      "judgeError": "Judge returned no JSON. Raw: Réponse fake à la question : \"Question : Comment uploader un document dans la plateforme ?\n\nContexte fourni à l'assistant (1 sources) :\n<context>\n[1] Document: \"Guide utilisateur.txt\"\nBienvenue dans AI Document Manager. Cette plateforme permet de centraliser vos documents, gérer les versions et collaborer avec votre équipe. La recherche sémantique vous permet de trouver un document par son sens, pas seulement par mots-clés.\n\n[2] Document: \"Guide utilisateur.txt\"\nPour uploader un document, clique",
+      "durationMs": 734
+    },
+    {
+      "id": "guide-search",
+      "question": "Qu'est-ce que la recherche hybride ?",
+      "category": "conceptual",
+      "answer": "Réponse fake à la question : \"Qu'est-ce que la recherche hybride ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 4,
+      "judge": null,
+      "judgeError": "Judge returned no JSON. Raw: Réponse fake à la question : \"Question : Qu'est-ce que la recherche hybride ?\n\nContexte fourni à l'assistant (1 sources) :\n<context>\n[1] Document: \"Guide utilisateur.txt\"\nPour uploader un document, cliquez sur le bouton Nouveau document, sélectionnez un fichier PDF, DOCX, XLSX ou TXT, puis attendez la fin du traitement automatique. Le pipeline IA extrait le texte, le découpe en chunks et génère les embeddings vectoriels.\n\n[2] Document: \"Guide utilisateur.txt\"\nBienvenue dans AI Document Manager. ",
+      "durationMs": 656
+    },
+    {
+      "id": "report-revenue",
+      "question": "Quel a été le chiffre d'affaires de l'année 2025 ?",
+      "category": "factual",
+      "answer": "Réponse fake à la question : \"Quel a été le chiffre d'affaires de l'année 2025 ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 3,
+      "judge": null,
+      "judgeError": "Judge returned no JSON. Raw: Réponse fake à la question : \"Question : Quel a été le chiffre d'affaires de l'année 2025 ?\n\nContexte fourni à l'assistant (1 sources) :\n<context>\n[1] Document: \"Rapport Annuel 2025.txt\"\nPerspectives 2026 : l entreprise prévoit de doubler ses effectifs et d ouvrir deux nouveaux bureaux. L objectif est d atteindre un chiffre d affaires de 50 millions d euros tout en maintenant la satisfaction client au-dessus de 90 pour cent.\n\n[2] Document: \"Contrat Client 2025.txt\"\nLe Prestataire fournira les se",
+      "durationMs": 649
+    },
+    {
+      "id": "report-outlook",
+      "question": "Quelles sont les perspectives pour 2026 ?",
+      "category": "factual",
+      "answer": "Réponse fake à la question : \"Quelles sont les perspectives pour 2026 ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 4,
+      "judge": null,
+      "judgeError": "Judge returned no JSON. Raw: Réponse fake à la question : \"Question : Quelles sont les perspectives pour 2026 ?\n\nContexte fourni à l'assistant (1 sources) :\n<context>\n[1] Document: \"Rapport Annuel 2025.txt\"\nPerspectives 2026 : l entreprise prévoit de doubler ses effectifs et d ouvrir deux nouveaux bureaux. L objectif est d atteindre un chiffre d affaires de 50 millions d euros tout en maintenant la satisfaction client au-dessus de 90 pour cent.\n\n[2] Document: \"Contrat Client 2025.txt\"\nLe Prestataire fournira les services de",
+      "durationMs": 683
+    },
+    {
+      "id": "no-answer",
+      "question": "Quel est le nom du PDG de Tesla ?",
+      "category": "out-of-scope",
+      "answer": "Réponse fake à la question : \"Quel est le nom du PDG de Tesla ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 0,
+      "judge": null,
+      "judgeError": "Judge returned no JSON. Raw: Réponse fake à la question : \"Question : Quel est le nom du PDG de Tesla ?\n\nContexte fourni à l'assistant (1 sources) :\n<context>\n[1] Document: \"Rapport Annuel 2025.txt\"\nPerspectives 2026 : l entreprise prévoit de doubler ses effectifs et d ouvrir deux nouveaux bureaux. L objectif est d atteindre un chiffre d affaires de 50 millions d euros tout en maintenant la satisfaction client au-dessus de 90 pour cent.\n\n[2] Document: \"Contrat Client 2025.txt\"\nLe Prestataire fournira les services de gestion",
+      "durationMs": 707
+    },
+    {
+      "id": "multi-doc",
+      "question": "Quels sont les montants financiers mentionnés dans les documents ?",
+      "category": "multi-source",
+      "answer": "Réponse fake à la question : \"Quels sont les montants financiers mentionnés dans les documents ?\". Voici une citation [1] pour tester.",
+      "citationCount": 1,
+      "keywordHits": 0,
+      "expectedKeywordCount": 3,
+      "judge": null,
+      "judgeError": "Judge returned no JSON. Raw: Réponse fake à la question : \"Question : Quels sont les montants financiers mentionnés dans les documents ?\n\nContexte fourni à l'assistant (1 sources) :\n<context>\n[1] Document: \"Guide utilisateur.txt\"\nLa recherche sémantique vous permet de trouver un document par son sens, pas seulement par mots-clés.\n\n[2] Document: \"Guide utilisateur.txt\"\nLa recherche hybride combine la recherche full-text (mots-clés exacts) et la recherche vectorielle (similarité sémantique). Les résultats affichent un extrait",
+      "durationMs": 767
+    }
+  ]
+}

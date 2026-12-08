@@ -586,3 +586,78 @@ registry.registerPath({
     403: { description: 'Forbidden' },
   },
 });
+
+// ───────── Chat ─────────
+registry.register('ChatRequest', z.object({
+  message: z.string().min(1).max(4000),
+  conversationId: z.string().uuid().optional(),
+  useRag: z.boolean().optional(),
+  folderId: z.string().uuid().nullable().optional(),
+}));
+
+registry.register('Citation', z.object({
+  index: z.number(),
+  chunkId: z.string(),
+  documentId: z.string(),
+  documentName: z.string(),
+  versionId: z.string(),
+  versionNumber: z.number(),
+  pageNumber: z.number().nullable(),
+  snippet: z.string(),
+  score: z.number(),
+}));
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/chat',
+  tags: ['Chat'],
+  security: [{ bearerAuth: [] }],
+  description: `Streaming SSE. Response format: Content-Type text/event-stream.
+Events:
+- event: meta, data: { conversationId, assistantMessageId }
+- event: token, data: { token: string } (repeated)
+- event: done, data: { conversationId, messageId, citations: Citation[] }
+- event: error, data: { code, message }`,
+  request: {
+    body: { content: { 'application/json': { schema: { $ref: '#/components/schemas/ChatRequest' } } } },
+  },
+  responses: {
+    200: { description: 'Server-Sent Events stream' },
+    400: { description: 'Invalid message' },
+    401: { description: 'Unauthenticated' },
+    404: { description: 'Conversation not found (if conversationId invalid)' },
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/conversations',
+  tags: ['Chat'],
+  security: [{ bearerAuth: [] }],
+  request: { query: z.object({ cursor: z.string().optional(), limit: z.string().optional() }) },
+  responses: { 200: { description: 'List of conversations' } },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/conversations/{id}',
+  tags: ['Chat'],
+  security: [{ bearerAuth: [] }],
+  request: { params: z.object({ id: z.string().uuid() }) },
+  responses: {
+    200: { description: 'Conversation with messages' },
+    404: { description: 'Not found' },
+  },
+});
+
+registry.registerPath({
+  method: 'delete',
+  path: '/api/v1/conversations/{id}',
+  tags: ['Chat'],
+  security: [{ bearerAuth: [] }],
+  request: { params: z.object({ id: z.string().uuid() }) },
+  responses: {
+    204: { description: 'Deleted (soft)' },
+    404: { description: 'Not found' },
+  },
+});
